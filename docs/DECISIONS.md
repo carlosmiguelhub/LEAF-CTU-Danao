@@ -86,3 +86,13 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     to activation, where a mismatch with the student's real section shows a note. It never changes any data.
 35. **Change password** asks for the current one (counted towards the lockouts), ends every other session and
     keeps the current one. Log out ends every session, as the spec says.
+36. **"Minutes left" on My forms** is an estimate: 3 minutes per unfinished form (30 taps and a quick review).
+37. **The rating form is a task screen**: back arrow, no bottom bar, and on tablets and laptops the frame widens
+    to 880 px so each statement and its five buttons share one row, like paper. The design's "Save Draft" button
+    is dropped: every tap saves itself, and "Save and exit" just goes back to My forms.
+38. **Rating saves never redirect.** If the session has ended, the save returns "signed out" and the form stops
+    and says so, instead of jumping to the sign-in page mid-rating. Every answer already saved is kept.
+39. **The student sees their own draft answers and comment** (to finish later), but nothing after submitting:
+    a submitted form shows only "Submitted". No score or mean is ever sent to the student side.
+40. **"Not my class"** is on each My forms card and at the bottom of the rating form; removed classes are listed
+    under "Removed as not my class" with Put back. They don't count in "N of M forms done".

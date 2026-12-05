@@ -84,7 +84,7 @@ src/app/admin/(signin)  SAO sign-in steps (no shell)
 src/app/admin/(app)     SAO pages behind requireAdmin(), with sidebar;
                         start each page with <AdminTopBar/>
 src/lib/auth            requireAdmin(), sign-in rules, lockouts, idle cookie
-src/app/dev/kit         component gallery (both themes)
+src/app/dev/kit         component gallery (both themes); /dev/rating previews the rating form
 src/modules/<feature>/  logic per feature (sast, imports, periods, ...)
 src/components/student, src/components/sao, src/components/ui
 

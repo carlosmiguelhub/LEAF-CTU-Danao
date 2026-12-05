@@ -58,6 +58,8 @@ Only the service role (server code) reads or writes.
 | `student_save_comment(student, class, text)` | Save or clear the comment |
 | `student_submit(student, class)` | Submit; the DB checks 30 answers and computes the score. Returns nothing |
 | `student_set_not_mine(student, class, bool)` | Mark / restore "not my class" |
+| `student_my_forms(student)` | My forms: the open period's classes with status and answered count. No scores |
+| `student_form_state(student, class)` | One open form: status, own draft answers and comment (none once submitted), class details |
 | `claim_student`, `reset_student_password`, `bump_student_session`, `unclaim_student` | Student account lifecycle |
 | `ensure_section(semester, program, year, block, shift)` | The section's id, created if missing |
 | `import_instructors`, `import_subjects` (semester, file, actor, rows, skipped) | Upsert by id or natural key; returns created/updated/skipped |

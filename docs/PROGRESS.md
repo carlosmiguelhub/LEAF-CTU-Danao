@@ -132,4 +132,20 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   each; the pepper must never change once students are imported), optionally the Turnstile keys, then run
   `pnpm test:e2e`.
 
-## Next: Phase 7 — My forms, rating form, submit
+## Phase 7: My forms, rating form, submit — built 2026-12-05 (the live end-to-end test waits for Supabase)
+- **My forms** (`/forms`): classes in the open period grouped by instructor, status chips, closing time in
+  Manila, "N of M forms done · about X min left" bar with Continue, Not my class / Put back, and empty states
+  (no open period, opens soon, no classes, all done).
+- **Rating form** (`/rate/[classId]`): Part I, II, III, then Review; 5-to-1 buttons with short scale words;
+  "x of 10 rated"; a first answer scrolls to the next unanswered statement; optional comment (2,000).
+  Submit waits for every save, then the database checks the period, the enrolment and all 30 answers.
+- **Autosave** (`src/modules/forms/queue.ts`): one request at a time, newest value per item, retries with
+  backoff (1 s → 30 s), stops on a final refusal; status shown as Saved / Saving / Not saved yet.
+- **Done** (`/rate/[classId]/done`): "Submitted. Nothing to print.", progress, Next form; inline SVG.
+- **Migration `20261205000009_student_forms.sql`:** `student_my_forms`, `student_form_state` (no scores).
+- **Dev preview:** `/dev/rating` shows the form with sample data (404 in production).
+- **Tests:** 204 unit tests in all (queue with fake timers, progress and grouping, refusal wording) and 4 PGlite
+  tests for the new functions. e2e: the rating form needs a session; "rate one class end to end" on a 390 px
+  phone (`tests/e2e/rating.spec.ts`) skips until Supabase is configured.
+
+## Next: Phase 8 — PWA and offline answers
