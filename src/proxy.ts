@@ -3,6 +3,45 @@ import { type NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE_OPTIONS, readAuthConfig } from "@/lib/auth/config";
 import { IDLE_COOKIE, checkSeen, idleCookieOptions, signSeen } from "@/lib/auth/idle";
 import { STEP_PATH } from "@/lib/auth/steps";
+import {
+  STUDENT_COOKIE,
+  readStudentSecret,
+  readStudentSession,
+  renewed,
+  signStudentSession,
+  studentCookieOptions,
+} from "@/lib/auth/student-session";
+
+/** Routes the request to the SAO or the student housekeeping. */
+export async function proxy(request: NextRequest) {
+  return request.nextUrl.pathname.startsWith("/admin") ? adminProxy(request) : studentProxy(request);
+}
+
+/**
+ * Student pages: renews the 2-hour idle clock in the session cookie (at most once a minute) and drops a cookie
+ * that is expired or not ours. requireStudent() still checks everything, including session_version.
+ */
+async function studentProxy(request: NextRequest) {
+  const secret = readStudentSecret();
+  const value = request.cookies.get(STUDENT_COOKIE)?.value;
+  if (!secret || !value) return NextResponse.next();
+
+  const now = Date.now();
+  const check = await readStudentSession(value, now, secret);
+  if (check.status !== "ok") {
+    request.cookies.delete(STUDENT_COOKIE);
+    const response = NextResponse.next({ request });
+    response.cookies.delete({ name: STUDENT_COOKIE, path: "/" });
+    return response;
+  }
+  const next = renewed(check.session, now);
+  if (!next) return NextResponse.next();
+  const signed = await signStudentSession(next, secret);
+  request.cookies.set(STUDENT_COOKIE, signed);
+  const response = NextResponse.next({ request });
+  response.cookies.set(STUDENT_COOKIE, signed, studentCookieOptions);
+  return response;
+}
 
 /**
  * Runs before every /admin request:
@@ -11,7 +50,7 @@ import { STEP_PATH } from "@/lib/auth/steps";
  *    a live one gets its idle clock renewed.
  * This is housekeeping only. The real gate is requireAdmin() in every page, layout and action.
  */
-export async function proxy(request: NextRequest) {
+async function adminProxy(request: NextRequest) {
   const config = readAuthConfig();
   if (!config) return NextResponse.next(); // Supabase is a placeholder: the sign-in page explains.
 
@@ -50,5 +89,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  // SAO pages, and every student page (not static files, the API or the dev kit).
+  matcher: ["/admin", "/admin/:path*", "/((?!_next/|api/|admin|dev/|.*\\.\\w+$).*)"],
 };

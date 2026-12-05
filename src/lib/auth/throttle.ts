@@ -29,3 +29,10 @@ export async function clearFailures(key: string): Promise<void> {
   const { error } = await db().rpc("throttle_clear", { p_key: key });
   if (error) throw new Error(`throttle_clear: ${error.message}`);
 }
+
+/** Failures still counting on a key (for "ask for Turnstile after N tries"). */
+export async function failureCount(key: string): Promise<number> {
+  const { data, error } = await db().rpc("throttle_failures", { p_key: key, p_window_minutes: LOCK_MINUTES });
+  if (error) throw new Error(`throttle_failures: ${error.message}`);
+  return Number(data ?? 0);
+}

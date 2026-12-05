@@ -111,4 +111,25 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - **Waits for Supabase:** clicking through create → open → close on a real database; setting `CRON_SECRET` in
   Vercel.
 
-## Next: Phase 6 — Student sign-in
+## Phase 6: Student sign-in — built 2026-12-05 (the live flow test waits for Supabase)
+- **Pages** (`src/app/(student)/`): `/login`, `/activate` → `/activate/confirm`, `/forgot` →
+  `/forgot/new-password`, `/privacy` (public), `/profile` (details, change password, log out), and a minimal
+  `/forms` that Phase 7 fills. `/` sends students to `/forms` or `/login`.
+- **Activation:** Student ID + birthdate dropdowns (or last name, per `settings.student_sign_in_method`) checked
+  against the HMAC; then "Is this you?" (name, college, current section), privacy consent, password (8+, letters,
+  not the Student ID). Forgot password uses the same check. No email anywhere.
+- **Session** (`src/lib/auth/student-session.ts`, `student.ts`): signed httpOnly cookie with `session_version`,
+  2 h idle (renewed by the proxy at most once a minute), 12 h cap. `requireStudent()` checks the cookie and the
+  version; log out and password changes raise it.
+- **Lockouts and Turnstile:** `student-rules.ts` limits, `throttle_failures` (migration
+  `20261205000008_student_sign_in.sql`) for the captcha threshold, `turnstile.ts` + `<Turnstile/>` widget.
+- **Audit:** `student.claim`, `student.password_reset`, `student.password_change` (actor `student:<id>`).
+- **Tests:** 190 unit tests in all (session and ticket cookies, scrypt, input rules, captcha thresholds,
+  Turnstile, failure counts on PGlite). e2e on a 390 px phone: signed-out redirects, privacy page, class link,
+  placeholder notice. The full activate → log out → sign in → forgot password test
+  (`tests/e2e/student-auth.spec.ts`) skips until Supabase is configured.
+- **To finish once Supabase exists:** set real `STUDENT_SESSION_SECRET` and `BIRTHDATE_PEPPER` (32+ characters
+  each; the pepper must never change once students are imported), optionally the Turnstile keys, then run
+  `pnpm test:e2e`.
+
+## Next: Phase 7 — My forms, rating form, submit

@@ -80,4 +80,18 @@ describe("sign-in lockouts", () => {
     expect(await who("anon")).toBe(false);
     expect(await who("authenticated")).toBe(false);
   });
+
+  it("counts failures for the captcha threshold until the window or the lock runs out", async () => {
+    const count = (key: string) => one<number>(db, "select throttle_failures($1)", [key]);
+    expect(await count("student:1234567:1.2.3.4")).toBe(0);
+    for (let i = 0; i < 3; i++) await fail("student:1234567:1.2.3.4");
+    expect(await count("student:1234567:1.2.3.4")).toBe(3);
+    await age("student:1234567:1.2.3.4", 16);
+    expect(await count("student:1234567:1.2.3.4")).toBe(0);
+
+    for (let i = 0; i < 5; i++) await fail("student:7654321:1.2.3.4");
+    expect(await count("student:7654321:1.2.3.4")).toBe(5);
+    await age("student:7654321:1.2.3.4", 16);
+    expect(await count("student:7654321:1.2.3.4")).toBe(0);
+  });
 });

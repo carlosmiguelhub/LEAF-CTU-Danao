@@ -10,7 +10,11 @@ docs/PROGRESS.md says which phase is done.
 ## Roles (only two)
 - Student: mobile-first PWA. Signs in with Student ID + password. First
   sign-in and forgot password use Student ID + birthdate. Custom session
-  (signed httpOnly cookie), NOT Supabase Auth.
+  (signed httpOnly cookie "leaf-student", STUDENT_SESSION_SECRET), NOT
+  Supabase Auth. requireStudent() in src/lib/auth/student.ts checks the
+  cookie and session_version; src/proxy.ts renews the 2-hour idle clock.
+  Passwords: scrypt (src/lib/auth/password.ts). Actions in
+  src/app/(student)/actions.ts.
 - SAO admin: desktop web under /admin. Supabase Auth email + password,
   mandatory TOTP 2FA (aal2), must choose own password on first sign-in.
   Steps: /admin/login -> /admin/setup-2fa (first time) or /admin/verify

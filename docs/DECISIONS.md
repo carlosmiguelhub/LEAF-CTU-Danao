@@ -68,3 +68,21 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     change final results. Cancel works on a draft or a mistaken open period while no form has been submitted.
 29. **Period controls live in a drawer** (`?edit=<id>`) rather than as one-click buttons in the table, so opening
     shows how many classes freeze and closing shows how many students still have forms left before confirming.
+30. **Student passwords use scrypt** (Node's built-in, N = 2^15, r = 8), stored as `scrypt$N$r$p$salt$hash` so the
+    cost can rise later. No extra dependency. A missing account still spends a full check, so timing doesn't
+    reveal which Student IDs exist.
+31. **Step 1 → step 2 of activation and forgot password** is carried by a 10-minute signed cookie
+    (`leaf-student-ticket`), one purpose each. Step 2 re-reads the student, so a ticket can't claim an account
+    that was claimed meanwhile.
+32. **"Device" for lockouts is the IP address.** The keys are `student:<Student ID>:<IP>` (5 tries) and
+    `student-ip:<IP>` (300, or 100 while Turnstile is off). Turnstile appears after 3 wrong tries on a key or 20
+    from one IP, and only once its keys are set; until then nothing asks for it.
+33. **The privacy notice was rewritten** to say what LEAF does: the SAO sees who finished, not who answered what;
+    instructors and deans get unnamed averages and comments; answers are stored linked to the account (so a class
+    can't be rated twice) but never shown that way. The Stitch text promised anonymisation before storage and
+    named one section and term. This settles the SPEC open question about the Guidance Counselor. **The SAO and
+    the campus Data Protection Officer should review the wording before launch.**
+34. **The class mayor's link** (`/login?s=BSIT 3A Day`) only shows the section on the sign-in page and carries it
+    to activation, where a mismatch with the student's real section shows a note. It never changes any data.
+35. **Change password** asks for the current one (counted towards the lockouts), ends every other session and
+    keeps the current one. Log out ends every session, as the spec says.
