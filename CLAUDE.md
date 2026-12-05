@@ -84,6 +84,12 @@ src/app/dev/kit         component gallery (both themes)
 src/modules/<feature>/  logic per feature (sast, imports, periods, ...)
 src/components/student, src/components/sao, src/components/ui
 
+SAO forms: <ActionForm> (components/sao/ActionForm.tsx) + a server action
+returning ActionState; turn Postgres refusals into sentences with
+dbMessage() (src/lib/db/errors.ts). Reads that can pass 1,000 rows use
+fetchAll() (src/lib/db/fetch-all.ts). Imports go in dependency order:
+instructors/subjects, classes, students, enrolments (docs/DECISIONS.md 17-24).
+
 ## Commands
 pnpm dev | pnpm test | pnpm test:e2e | pnpm lint | pnpm typecheck
 pnpm supabase start | pnpm supabase db reset | pnpm supabase migration new <name>

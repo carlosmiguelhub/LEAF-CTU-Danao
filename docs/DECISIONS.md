@@ -33,3 +33,26 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     SAO site. The attempt counts towards the lockout like a wrong password.
 16. **Icons use their own class**, `leaf-icon`, instead of `.material-symbols-outlined`. Google's stylesheet
     sets `font-size: 24px` on that class outside any CSS layer, which silently overrode every icon size utility.
+17. **Import templates are CSV with plain-language headers** ("Last name", "Course code"). Headers match
+    case- and space-insensitively, with a few aliases ("Class section"). XLSX is read too; date cells become ISO
+    dates. Text dates must be `YYYY-MM-DD`, `MM/DD/YYYY` or "March 14, 2005": day-first is never guessed.
+18. **Import in dependency order:** instructors and subjects, then classes, then students, then irregular
+    enrolments. Each kind refers to the earlier ones by name or code, and a row that points at nothing is an error
+    on that row, not a silent skip.
+19. **Section syntax** is `PROGRAM YEARBLOCK [Day|Night]` ("BSIT 3A", "BIT-ELX 2B Night"); Day when no shift
+    is given. Classes and students create the section if it doesn't exist yet.
+20. **Enrolments know where they came from** (`enrolments.source`: `section` or `list`). Block-section students
+    get every class of their section through triggers, and lose them when they leave the section, unless a form
+    was already started. Irregular students come from the enrolments import ("list"), which the triggers never
+    touch.
+21. **Birthdates are hashed on the server** (HMAC-SHA256 with `BIRTHDATE_PEPPER`) before they reach the
+    database. While the pepper is a placeholder, imports and Records refuse rows with a birthdate instead of
+    storing an unusable hash. A student import without a birthdate keeps the one on file.
+22. **"Same one?"** asks only when an incoming instructor or subject is close to an existing one but not exact
+    (Jaro-Winkler ≥ 0.92 on names; the same title under a different course code). The SAO's answer is per row.
+23. **Records keeps its state in the URL** (tab, search, filters, page, open drawer), so a reload, the back button
+    or a shared link shows the same view. Classes can be added or deleted by hand but not edited: a wrong class is
+    deleted (only before it is rated) and added again.
+24. **Hand edits can't remove what results need.** The delete buttons are off, with the reason, when the
+    database would refuse anyway (a teacher or subject with classes, a student who submitted, a class in a
+    period). Voiding a form needs a reason and frees the place so the student can rate that class again.

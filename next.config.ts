@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Imports send up to 10,000 checked rows (~2 MB) to a server action. Vercel caps bodies at 4.5 MB.
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   async headers() {
     return [
       {

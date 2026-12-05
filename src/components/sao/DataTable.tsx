@@ -9,12 +9,16 @@ export type Column<T> = {
   className?: string;
 };
 
-/** Hairline table from results/code.html. `highlight` marks a row (flagged instructors use warning-soft). */
+/**
+ * Hairline table from results/code.html. `highlight` marks a row: warning-soft for flagged instructors,
+ * danger-soft for rows with errors (imports).
+ */
 export function DataTable<T>({
   columns,
   rows,
   rowKey,
   highlight,
+  highlightTone = "warning",
   empty = "Nothing to show yet.",
   caption,
 }: {
@@ -22,6 +26,7 @@ export function DataTable<T>({
   rows: T[];
   rowKey: (row: T) => string;
   highlight?: (row: T) => boolean;
+  highlightTone?: "warning" | "danger";
   empty?: string;
   caption?: string;
 }) {
@@ -55,7 +60,11 @@ export function DataTable<T>({
                 key={rowKey(row)}
                 className={cx(
                   "duration-state-change transition-colors",
-                  highlight?.(row) ? "bg-warning-soft" : "hover:bg-surface-2",
+                  highlight?.(row)
+                    ? highlightTone === "danger"
+                      ? "bg-danger-soft"
+                      : "bg-warning-soft"
+                    : "hover:bg-surface-2",
                 )}
               >
                 {columns.map((c) => (

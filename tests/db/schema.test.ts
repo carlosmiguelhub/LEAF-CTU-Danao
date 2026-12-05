@@ -37,8 +37,8 @@ async function world(db: Db) {
      values ('1234567', 'Reyes', 'Ana', $1, 'hash') returning id`,
     [cot],
   );
+  // Joining the section enrols the student in its classes (20261205000006_imports.sql).
   await db.query(`insert into student_sections values ($1, $2)`, [student, section]);
-  await db.query(`insert into enrolments (student_id, class_id) values ($1, $2)`, [student, klass]);
   const period = await one<number>(db, `insert into evaluation_periods (semester_id) values ($1) returning id`, [
     semester,
   ]);

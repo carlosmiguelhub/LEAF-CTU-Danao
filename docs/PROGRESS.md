@@ -68,4 +68,28 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 3. Run `pnpm supabase db reset`, `pnpm db:types`, then `pnpm test:e2e`. The three skipped SAO tests must pass.
 4. Run `pnpm admin:create --email ... --name "..."` for the first real SAO.
 
-## Next: Phase 4 — Imports and Records
+## Phase 4: Imports and Records — built 2026-12-05 (runs against a database once Supabase exists)
+- **Imports** (`/admin/imports`, `src/modules/imports/`): instructors, subjects, classes, students (with
+  birthdate) and irregular enrolments, from CSV or XLSX.
+  - The browser parses with SheetJS 0.20.3 (loaded only on this page) and validates every row with the shared
+    Zod schemas; the preview shows row errors and duplicate rows.
+  - "Check" re-validates on the server, resolves names to ids and asks "Same one?" for close matches
+    (`similar.ts`). "Start import" writes the valid rows through one SQL function per kind, in one
+    transaction, and records the batch and the audit line. Import history lists the last 20.
+  - CSV templates with an example row; sample files with deliberate errors in `tests/fixtures/imports/`.
+- **Migration `20261205000006_imports.sql`:** `enrolments.source`, the section enrolment triggers,
+  `ensure_section`, and `import_instructors / subjects / classes / students / enrolments` (DECISIONS 17-22).
+- **Records** (`/admin/records`, `src/modules/records/`): tabs Instructors, Students, Subjects, Colleges &
+  Programs, Classes, with search, college and term filters, 25 per page, and a drawer per record.
+  - Add, edit and delete with the import checks; deletes are off (with the reason) when the database would refuse.
+  - Student drawer: correct names, suffix, college and birthdate (hashed); reset sign-in (`unclaim_student`);
+    the student's classes with each form's status only; void a submitted form with a required reason.
+  - Every change is audited. Postgres refusals become sentences (`src/lib/db/errors.ts`).
+- **Shared pieces:** `ActionForm` (server action + per-field errors; keeps what was typed on error),
+  `Drawer`, `Pager` + `PillTabs`, `Select`; `fetchAll` (pages past PostgREST's 1,000-row cap);
+  `formatDate` / `formatDateTime` in Asia/Manila; `hashBirthdate`.
+- **Tests:** 160 unit tests in all (imports parsing, validation, resolution, records forms and URL state,
+  birthdate hashing, dates, db errors), including 9 import tests on PGlite.
+- **Waits for Supabase:** clicking through an import and Records against a real database.
+
+## Next: Phase 5 — Evaluation periods

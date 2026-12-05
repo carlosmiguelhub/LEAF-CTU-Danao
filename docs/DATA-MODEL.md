@@ -19,13 +19,13 @@ Only the service role (server code) reads or writes.
 | classes | semester_id, instructor_id, subject_id, section_id | The thing being rated |
 | students | student_id (7 digits), names, suffix, college_id, birthdate_hash, password_hash, claimed_at, consent_at, session_version | Student accounts (custom sign-in) |
 | student_sections | student_id, section_id | Section membership |
-| enrolments | student_id, class_id | Who rates which class |
+| enrolments | student_id, class_id, source (section/list) | Who rates which class. `section`: kept in step with the student's block section by triggers; `list`: from the irregular enrolments import |
 | admins | user_id (auth.users), display_name, email, title, must_choose_password | SAO accounts. `title` is a label only |
 | settings | key, value (jsonb) | `student_sign_in_method` = "birthdate" or "last_name" |
 | audit_log | actor, action, target, detail, ip, at | Append-only log of every SAO write |
 | login_attempts | key, failures, first_failed_at, locked_until | Lockouts. SAO keys: `admin:<email>:<ip>` (5), `admin-ip:<ip>` (20), `totp:<user>` (5); student keys in Phase 6 |
 | problem_reports | student_id, typed_student_id, page, message, ip_key, solved_at, solved_by | Report a problem inbox |
-| import_batches | semester_id, kind, file_name, status, report | Import review before publish |
+| import_batches | semester_id, kind, file_name, uploaded_by, status, report, published_at | Import history; `report` holds the created/updated/skipped counts |
 | questionnaire_items | item_no (1-30), part (1-3), part_title, text | The 30 SAST statements |
 | evaluation_periods | semester_id, status (draft/open/closed/cancelled), opens_at, closes_at, opened_at, closed_at | One per semester |
 | period_colleges | period_id, college_id | Colleges the period covers (editable only in draft) |
@@ -59,6 +59,11 @@ Only the service role (server code) reads or writes.
 | `student_submit(student, class)` | Submit; the DB checks 30 answers and computes the score. Returns nothing |
 | `student_set_not_mine(student, class, bool)` | Mark / restore "not my class" |
 | `claim_student`, `reset_student_password`, `bump_student_session`, `unclaim_student` | Student account lifecycle |
+| `ensure_section(semester, program, year, block, shift)` | The section's id, created if missing |
+| `import_instructors`, `import_subjects` (semester, file, actor, rows, skipped) | Upsert by id or natural key; returns created/updated/skipped |
+| `import_classes(...)` | Creates classes and any new sections; returns created/existing/new_sections |
+| `import_students(...)` | Upsert by Student ID; keeps a stored birthdate hash when none is given; moves students between sections |
+| `import_enrolments(..., commit)` | Irregular class lists; resolves in SQL and returns row errors; `commit = false` is a dry run |
 | `audit(actor, action, target, detail)` | Append to the audit log |
 | `throttle_locked(keys)` | The running lock among these `login_attempts` keys, or null |
 | `throttle_fail(key, max, window, lock)` | Count a failure; locks the key on the `max`th within the window (15 / 15 min) |
@@ -71,6 +76,8 @@ Only the service role (server code) reads or writes.
 - Submitted responses, their answers and comment can't change or be deleted; the only change is a one-time SAO void
   (admin + reason, audited), or the student link going null if the student is deleted.
 - A student who submitted a form can't be deleted.
+- Joining a section enrols the student in all its classes; a new class enrols its section's students; leaving a
+  section removes those enrolments unless a form was started (`source = 'section'` only).
 - `audit_log` is append-only; `audit_log`, `responses`, `answers`, `comments` can't be truncated.
 - Period status only moves draft → open → closed, or draft/open → cancelled. Colleges change only in draft.
 - Closing snapshots every class; a snapshot can't be changed afterwards.
