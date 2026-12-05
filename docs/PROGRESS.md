@@ -92,4 +92,23 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   birthdate hashing, dates, db errors), including 9 import tests on PGlite.
 - **Waits for Supabase:** clicking through an import and Records against a real database.
 
-## Next: Phase 5 — Evaluation periods
+## Phase 5: Evaluation periods — built 2026-12-05 (runs against a database once Supabase exists)
+- **`/admin/periods`:** periods table (status, colleges, classes, forms submitted, dates) and a drawer per period.
+  - Create a draft: semester + school year (created if new), colleges, optional start and end days.
+  - Draft: edit colleges and dates; "N classes would be rated"; Open (refused with a reason when another period is
+    open or no class matches); Cancel draft.
+  - Open: move the end date; Close with "N students still have forms left"; Cancel while nothing is submitted.
+  - Closed: read-only; the report snapshot was frozen at close.
+  - Current semester picker. The sidebar pill and the whole admin layout refresh after every change.
+- **Migration `20261205000007_periods.sql`:** `create_period`, `update_period`, `ensure_semester`,
+  `set_current_semester`, `period_class_count`, `admin_check`. Open / close / cancel / snapshot were already in
+  Phase 1's rules.
+- **Scheduled close:** `/api/cron/close-periods` (bearer `CRON_SECRET`) + `vercel.json` cron at 00:05 Manila;
+  the page also closes due periods when it loads (DECISIONS 27).
+- **Tests:** 173 unit tests in all. New: period form rules and Manila day boundaries, the cron secret check, and
+  7 PGlite tests for the new functions (the state changes and the closing snapshot were already covered in
+  `tests/db/schema.test.ts`). e2e: admin pages need a session; the cron route refuses without the secret.
+- **Waits for Supabase:** clicking through create → open → close on a real database; setting `CRON_SECRET` in
+  Vercel.
+
+## Next: Phase 6 — Student sign-in

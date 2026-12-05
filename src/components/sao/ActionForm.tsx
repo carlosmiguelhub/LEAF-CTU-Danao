@@ -83,6 +83,50 @@ export function FormTextarea({
   );
 }
 
+/** A group of checkboxes sharing one name (FormData.getAll), with the group's error under it. */
+export function FormCheckboxes({
+  name,
+  label,
+  hint,
+  options,
+  checked = [],
+  disabled,
+}: {
+  name: string;
+  label: string;
+  hint?: string;
+  options: { value: string | number; label: string }[];
+  checked?: (string | number)[];
+  disabled?: boolean;
+}) {
+  const { fields } = useContext(Ctx);
+  const error = fields?.[name];
+  const on = new Set(checked.map(String));
+  return (
+    <fieldset className="flex flex-col gap-2" disabled={disabled} aria-invalid={error ? true : undefined}>
+      <legend className="mb-1.5 font-label text-label-md text-ink">{label}</legend>
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className="flex items-center gap-2.5 font-body text-body-md text-ink has-disabled:opacity-60"
+        >
+          <input
+            type="checkbox"
+            name={name}
+            value={o.value}
+            defaultChecked={on.has(String(o.value))}
+            className="h-4 w-4 accent-primary"
+          />
+          {o.label}
+        </label>
+      ))}
+      {(error ?? hint) && (
+        <span className={"font-body text-body-sm " + (error ? "text-danger" : "text-ink-2")}>{error ?? hint}</span>
+      )}
+    </fieldset>
+  );
+}
+
 /** Submit button that disables itself while the action runs. `confirm` asks first (deletes, resets). */
 export function SubmitButton({
   children,

@@ -90,6 +90,9 @@ dbMessage() (src/lib/db/errors.ts). Reads that can pass 1,000 rows use
 fetchAll() (src/lib/db/fetch-all.ts). Imports go in dependency order:
 instructors/subjects, classes, students, enrolments (docs/DECISIONS.md 17-24).
 
+Scheduled jobs: Vercel Cron (vercel.json) calls /api/cron/* with
+Authorization: Bearer CRON_SECRET, checked by cronAuthorized() (src/lib/cron.ts).
+
 ## Commands
 pnpm dev | pnpm test | pnpm test:e2e | pnpm lint | pnpm typecheck
 pnpm supabase start | pnpm supabase db reset | pnpm supabase migration new <name>

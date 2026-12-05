@@ -12,9 +12,17 @@ const live = readAuthConfig() !== null && db !== null;
 test.skip(({ isMobile }) => isMobile, "the SAO site is desktop only");
 
 test("an SAO page without a session goes to the sign-in page", async ({ page }) => {
-  await page.goto("/admin");
-  await expect(page).toHaveURL(/\/admin\/login$/);
+  for (const path of ["/admin", "/admin/imports", "/admin/records?tab=students", "/admin/periods?edit=new"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/admin\/login$/);
+  }
   await expect(page.getByRole("heading", { name: "LEAF SAO Sign In" })).toBeVisible();
+});
+
+test("the scheduled close job refuses callers without the cron secret", async ({ request }) => {
+  expect((await request.get("/api/cron/close-periods")).status()).toBe(401);
+  const wrong = await request.get("/api/cron/close-periods", { headers: { authorization: "Bearer not-the-secret" } });
+  expect(wrong.status()).toBe(401);
 });
 
 test.describe("with Supabase still a placeholder", () => {

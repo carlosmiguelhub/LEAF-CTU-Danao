@@ -56,3 +56,15 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
 24. **Hand edits can't remove what results need.** The delete buttons are off, with the reason, when the
     database would refuse anyway (a teacher or subject with classes, a student who submitted, a class in a
     period). Voiding a form needs a reason and frees the place so the student can rate that class again.
+25. **Creating a period creates its semester** (school year + term) if it doesn't exist yet. The current
+    semester is chosen on the Evaluation Periods page; Records and imports start on it.
+26. **Period dates are Manila calendar days.** A period runs from 00:00 of its start day to 23:59:59 of its end
+    day. Both are optional: no start means "from when it is opened", no end means "until closed by hand". An open
+    period can still move its end date, but not its colleges or start.
+27. **Closing at the end date:** students can't save after `closes_at` (enforced in SQL). A Vercel Cron job calls
+    `/api/cron/close-periods` daily at 00:05 Manila with `CRON_SECRET`, and the Evaluation Periods page runs the
+    same `close_due_periods()` when it loads, so a due period is never shown as open.
+28. **A closed period stays closed.** The design's "Open Period" button on closed rows is dropped: reopening would
+    change final results. Cancel works on a draft or a mistaken open period while no form has been submitted.
+29. **Period controls live in a drawer** (`?edit=<id>`) rather than as one-click buttons in the table, so opening
+    shows how many classes freeze and closing shows how many students still have forms left before confirming.

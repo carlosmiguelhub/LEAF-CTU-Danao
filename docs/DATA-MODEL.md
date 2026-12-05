@@ -64,6 +64,11 @@ Only the service role (server code) reads or writes.
 | `import_classes(...)` | Creates classes and any new sections; returns created/existing/new_sections |
 | `import_students(...)` | Upsert by Student ID; keeps a stored birthdate hash when none is given; moves students between sections |
 | `import_enrolments(..., commit)` | Irregular class lists; resolves in SQL and returns row errors; `commit = false` is a dry run |
+| `create_period(year, term, colleges, opens, closes, actor)` | Draft period for a semester (created if new) with its colleges; audits |
+| `update_period(period, colleges, opens, closes, actor)` | Draft: colleges and dates. Open: the end date only |
+| `ensure_semester(year, term)` | The semester's id, created if missing (school year must be two years in a row) |
+| `set_current_semester(semester, actor)` | Makes it the one current semester; audits |
+| `period_class_count(period)` | Draft: classes opening would freeze now. Otherwise: frozen classes |
 | `audit(actor, action, target, detail)` | Append to the audit log |
 | `throttle_locked(keys)` | The running lock among these `login_attempts` keys, or null |
 | `throttle_fail(key, max, window, lock)` | Count a failure; locks the key on the `max`th within the window (15 / 15 min) |
