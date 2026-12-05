@@ -218,6 +218,13 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   cookies, constant-time secret checks, security headers, no user-chosen redirect targets, service worker
   caches the shell only (production e2e), /dev pages 404 in production, PDF/CSV downloads logged and no-store.
 
+## CI and the typecheck hook — 2026-12-06
+- `.github/workflows/ci.yml`: on every push and pull request, typecheck, lint and unit tests; then a local
+  Supabase (Postgres, Auth, REST only) with `.env.local` written from `supabase status`, the full Playwright
+  run, and the production-build PWA and report tests. Not run yet: the repo has no GitHub remote.
+- `.claude/settings.json` + `.claude/hooks/typecheck.mjs`: after Claude edits a .ts/.tsx file, `pnpm
+  typecheck` runs (about 5 s); type errors go straight back to Claude, a clean run is silent.
+
 ## All 10 phases built. Waiting on Supabase
 - Create the project, put its keys in `.env.local`, `pnpm supabase db reset`, `pnpm db:types`.
 - Create the first two SAO accounts (`pnpm admin:create`), then run the live e2e tests (they skip until then).

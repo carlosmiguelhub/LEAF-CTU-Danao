@@ -1,0 +1,104 @@
+# Every push and pull request (build guide > Testing and deploying):
+#   checks: typecheck, lint, unit + database tests (PGlite, no Docker).
+#   e2e:    a local Supabase in Docker (applies supabase/migrations and seed.sql to real Postgres), then
+#           Playwright at 390 px and 1440 px against `pnpm dev`, then the service-worker and PDF tests against a
+#           production build. The live tests (SAO sign-in with TOTP, student flows) run here because .env.local
+#           holds real local keys; on a laptop with placeholders they skip.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start a local Supabase (Postgres, Auth and the REST API only)
+        run: pnpm supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
+
+      - name: Write .env.local from the local Supabase keys and fresh secrets
+        run: |
+          pnpm --silent supabase status -o json > supabase-status.json
+          node -e '
+            const raw = require("fs").readFileSync("supabase-status.json", "utf8");
+            const s = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+            const rand = () => require("crypto").randomBytes(32).toString("base64url");
+            const url = s.API_URL;
+            const anon = s.ANON_KEY ?? s.PUBLISHABLE_KEY;
+            const service = s.SERVICE_ROLE_KEY ?? s.SECRET_KEY;
+            if (!url || !anon || !service) throw new Error("supabase status is missing a key: " + Object.keys(s));
+            require("fs").writeFileSync(".env.local", [
+              `NEXT_PUBLIC_SUPABASE_URL=${url}`,
+              `SUPABASE_URL=${url}`,
+              `SUPABASE_SERVICE_ROLE_KEY=${service}`,
+              `NEXT_PUBLIC_SUPABASE_ANON_KEY=${anon}`,
+              `STUDENT_SESSION_SECRET=${rand()}`,
+              `ADMIN_SESSION_SECRET=${rand()}`,
+              `BIRTHDATE_PEPPER=${rand()}`,
+              `CRON_SECRET=${rand()}`,
+              "TURNSTILE_SITE_KEY=placeholder",
+              "TURNSTILE_SECRET_KEY=placeholder",
+            ].join("\n") + "\n");
+          '
+          rm supabase-status.json
+
+      - name: Install Playwright's Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End to end (development server)
+        run: pnpm test:e2e
+        env:
+          CI: "true"
+
+      - name: Service worker and PDFs (production build)
+        run: pnpm test:e2e tests/e2e/pwa.spec.ts tests/e2e/reports.spec.ts
+        env:
+          CI: "true"
+          E2E_PROD: "1"
+
+      - name: Keep the Playwright report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: Stop Supabase
+        if: always()
+        run: pnpm supabase stop --no-backup

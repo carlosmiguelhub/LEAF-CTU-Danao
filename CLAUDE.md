@@ -122,6 +122,10 @@ pnpm dev | pnpm test | pnpm test:e2e | pnpm lint | pnpm typecheck
 pnpm supabase start | pnpm supabase db reset | pnpm supabase migration new <name>
 pnpm admin:create --email x --name "Full Name" | pnpm admin:reset --email x
 
+CI: .github/workflows/ci.yml (checks, then e2e against a local Supabase).
+A PostToolUse hook (.claude/settings.json) runs pnpm typecheck after every
+.ts/.tsx edit; fix what it reports before moving on.
+
 ## Definition of done for any change
 typecheck, lint and unit tests pass; new logic has tests; CLAUDE.md
 and docs/PROGRESS.md updated if behaviour changed.
