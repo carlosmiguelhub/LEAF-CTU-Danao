@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress — LEAF SAO</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7B50D9',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#F2F0FF',
+        'on-primary-soft': '#4C2A9B',
+        'secondary': '#2D3137',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#B77F29',
+        'on-tertiary': '#232323',
+        'background': '#FAFBFD',
+        'on-background': '#1E2229',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E2229',
+        'surface-2': '#F4F5F8',
+        'on-surface-2': '#1E2229',
+        'ink': '#1E2229',
+        'ink-2': '#62666D',
+        'line': '#DEE1E6',
+        'inverse': '#22262D',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'success-soft': '#EAF5EE',
+        'on-success-soft': '#165730',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#7A4D00',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FCECEC',
+        'on-danger-soft': '#8F2A28',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-ink font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Sidebar -->
+    <aside class="w-64 shrink-0 bg-surface border-r border-line min-h-[1024px] flex flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-ink">LEAF SAO</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-ink-2">CTU Danao</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 uppercase px-3 mb-1">Navigate</span>
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../imports/Imports.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">upload_file</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Imports</span>
+          </a>
+          <a href="../records/Records.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">folder_shared</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Records</span>
+          </a>
+          <a href="../evaluation-periods/EvaluationPeriods.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Evaluation Periods</span>
+          </a>
+          <a href="../progress/Progress.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-soft text-on-primary-soft font-medium">
+            <span class="material-symbols-outlined text-[20px]">donut_large</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Progress</span>
+          </a>
+          <a href="../results/Results.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Results</span>
+          </a>
+          <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">description</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+          </a>
+          <a href="../problem-reports/ProblemReports.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">report_problem</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Problem Reports</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2 rounded text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-surface-2 border border-line rounded-lg p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2">ACTIVE PERIOD</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Open</span>
+          </span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-ink">First Semester, SY 2026-2027</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-line px-8 py-4 flex items-center justify-between gap-4">
+        <div class="flex flex-col">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ink">Progress</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">Track completion and follow up</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-line text-ink-2 hover:text-ink hover:bg-surface-2 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+          </button>
+          <a href="../settings/Settings.html" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface border border-line hover:bg-surface-2 transition-colors duration-state-change">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJIIu1U_gEm7Z8zMmsRStbuIHW1pZw3HLXg587xv8RGumrf-zDGuf54Hh0OsoDWc_KrkXWXXAIArV9I6W-tLnreRBgbblmSCZJopOkO7I46D4fvWZxYYTIThsGYL2NVWpCM762WDYOv_Yf8-7Cwu2G_LPz7jbJzYJf0P6rtsyLZ3fId4kago-p5pvSxXl1crjc7HFKhrG7OBGSfiRjx7-OPBLkwjoValbHlgBnq5s0oPhzob_KOeGfGA" alt="Director Maria Santos" class="w-7 h-7 rounded-full object-cover">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-ink">Director Maria Santos</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2">SAO Admin</span>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <main class="p-8 flex flex-col gap-6 max-w-[1200px]">
+        <!-- 1. Filter Chips -->
+        <section aria-label="College Filter" class="flex items-center gap-2">
+          <button type="button" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">All Pending Students</button>
+          <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface border border-line text-ink-2 hover:text-ink hover:bg-surface-2 font-label text-label-md">College of Engineering</button>
+          <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface border border-line text-ink-2 hover:text-ink hover:bg-surface-2 font-label text-label-md">College of Technology</button>
+        </section>
+
+        <!-- 2. Stat Tiles -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <article class="bg-surface border border-line rounded-lg p-5 flex flex-col justify-between gap-2 h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-ink-2">Overall Progress</span>
+            <div class="flex items-baseline gap-2.5">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-ink tabular-nums">84.2%</span>
+              <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-mono text-mono-sm tabular-nums">+6.4%</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">vs yesterday · Target 100%</span>
+          </article>
+
+          <article class="bg-surface border border-line rounded-lg p-5 flex flex-col justify-between gap-2 h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-ink-2">Completed Students</span>
+            <div class="flex items-baseline gap-2.5">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-ink tabular-nums">7,157</span>
+              <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-mono text-mono-sm tabular-nums">+540</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">since midnight · of 8,500 total</span>
+          </article>
+
+          <article class="bg-surface border border-line rounded-lg p-5 flex flex-col justify-between gap-2 h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-ink-2">Incomplete Students</span>
+            <div class="flex items-baseline gap-2.5">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-ink tabular-nums">1,343</span>
+              <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-mono-sm tabular-nums">-540</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">pending finish · Target 0 remaining</span>
+          </article>
+
+          <article class="bg-surface border border-line rounded-lg p-5 flex flex-col justify-between gap-2 h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-ink-2">Active Colleges</span>
+            <div class="flex items-baseline gap-2.5">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-ink tabular-nums">3</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-2 text-ink-2 font-mono text-mono-sm tabular-nums">0</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">reporting live · COE, COT, CBM</span>
+          </article>
+        </section>
+
+        <!-- College & Program Completion Progress Bars -->
+        <section class="bg-surface border border-line rounded-lg p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-ink">COE · Engineering</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">86.4%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: 86.4%;"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BSCE 3B (88%) · BSME 4A (84%)</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-ink">COT · Technology</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">82.1%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: 82.1%;"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BSIT 4A (85%) · BSIndTech 2C (79%)</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-ink">CBM · Management</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">84.0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: 84%;"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BSHM 3A (84%) · BSBA 2B (84%)</span>
+          </div>
+        </section>
+
+        <!-- 3. List: Students Pending Completion -->
+        <section class="bg-surface border border-line rounded-lg overflow-hidden">
+          <header class="px-6 py-4 border-b border-line flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-ink">Students Pending Completion</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-mono text-mono-sm tabular-nums">1,343</span>
+            </div>
+            <button type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-surface border border-line text-ink hover:bg-surface-2 font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]">mail</span>
+              <span>Export Reminder List</span>
+            </button>
+          </header>
+          <ul class="divide-y divide-line">
+            <li class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">BA</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Abad, Bea Marie</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BS Information Technology 4A · COT · ID: 21-1-04281 · 2 instructors pending</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Pending</span>
+            </li>
+            <li class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">CB</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Balagtas, Carlos Jr.</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BS Civil Engineering 3B · COE · ID: 22-1-01934 · 4 instructors pending</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Pending</span>
+            </li>
+            <li class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">DC</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Coronel, Diana Rose</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BS Industrial Technology 2C · COT · ID: 23-1-05512 · 1 instructor pending</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Pending</span>
+            </li>
+            <li class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">ED</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Dimaculangan, Erwin</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BS Mechanical Engineering 4A · COE · ID: 21-1-00893 · 5 instructors pending</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Pending</span>
+            </li>
+            <li class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">FE</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Espiritu, Francine Mae</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BS Hospitality Management 3A · CBM · ID: 22-1-03341 · 3 instructors pending</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Pending</span>
+            </li>
+            <li class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">GF</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Fernandez, Gabriel</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-2">BS Electrical Engineering 2A · COE · ID: 23-1-02204 · 6 instructors pending</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Pending</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

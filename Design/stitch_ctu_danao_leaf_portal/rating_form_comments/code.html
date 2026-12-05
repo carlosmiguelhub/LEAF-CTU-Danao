@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rating Form — LEAF</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6750A4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EADDFF',
+        'on-primary-container': '#21005D',
+        'secondary': '#625B71',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8DEF8',
+        'on-secondary-container': '#1D192B',
+        'tertiary': '#7D5260',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFD8E4',
+        'on-tertiary-container': '#31111D',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'error-container': '#F9DEDC',
+        'on-error-container': '#410E0B',
+        'surface': '#FEF7FF',
+        'on-surface': '#1D1B20',
+        'on-surface-variant': '#49454F',
+        'surface-container-low': '#F7F2FA',
+        'surface-container': '#F3EDF7',
+        'surface-container-high': '#ECE6F0',
+        'surface-container-highest': '#E6E0E9',
+        'outline': '#79747E',
+        'outline-variant': '#CAC4D0',
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#C4EED0',
+        'on-success-container': '#07210E',
+        'warning': '#7C5800',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDEA4',
+        'on-warning-container': '#271900',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-sm-mobile': ['30px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col pb-36" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant/50 px-page-margin h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../my-forms/MyForms.html" aria-label="Back" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+        <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Rating Form</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+        </button>
+        <a href="../privacy-notice/PrivacyNotice.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Help" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined" aria-hidden="true">help</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Part I Management</h1>
+
+      <!-- Context Metadata -->
+      <section class="rounded-md bg-surface-container-low border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Current Evaluator</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Engr. Mark Anthony Lim</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Subject Code</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">IT 311 - Information Assurance and Security</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Evaluation Domain</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md bg-secondary-container text-on-secondary-container px-gutter-sm py-0.5 rounded-sm">Part I Management</span>
+        </div>
+      </section>
+
+      <!-- Form Fields -->
+      <section class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Maintains order and discipline in the classroom</span>
+          <input type="text" placeholder="Select rating 5 to 1" value="5 - Outstanding" class="h-14 w-full rounded-xs border border-outline bg-surface px-gutter-md font-body text-body-md text-on-surface">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Rating Scale Reference</span>
+          <input type="text" readonly value="Select 5, 4, 3, 2, or 1" class="h-14 w-full rounded-xs border border-outline-variant bg-surface-container-high px-gutter-md font-body text-body-md text-on-surface">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">5 is Outstanding, 1 is Unsatisfactory</span>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Comments on Classroom Management</span>
+          <textarea rows="4" placeholder="Write your observations here..." class="w-full rounded-xs border border-outline bg-surface p-gutter-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Optional feedback for this specific management criterion</span>
+        </label>
+      </section>
+    </main>
+
+    <!-- Sticky Action Bar -->
+    <div class="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container-low border-t border-outline-variant/50 px-page-margin py-gutter-sm flex items-center justify-end z-20">
+      <a href="../rating-form-6/RatingFormOverview.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center w-full h-10 px-gutter-xl rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+        <span data-design-text-token="label-lg">Save and Next</span>
+      </a>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Primary Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] h-20 bg-surface-container border-t border-outline-variant/50 grid grid-cols-3 items-center px-gutter-sm z-30">
+      <a href="../my-forms/MyForms.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-secondary-container" aria-current="page">
+        <div class="w-16 h-8 rounded-full bg-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assignment</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md">My Forms</span>
+      </a>
+      <a href="../report-a-problem/ReportAProblem.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+        <div class="w-16 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Report a Problem</span>
+      </a>
+      <a href="../profile/Profile.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+        <div class="w-16 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">person</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

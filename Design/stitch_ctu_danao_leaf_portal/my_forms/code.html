@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Forms — LEAF</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6750A4',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EADDFF',
+        'on-primary-container': '#21005D',
+        'secondary': '#625B71',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8DEF8',
+        'on-secondary-container': '#1D192B',
+        'tertiary': '#7D5260',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFD8E4',
+        'on-tertiary-container': '#31111D',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'error-container': '#F9DEDC',
+        'on-error-container': '#410E0B',
+        'surface': '#FEF7FF',
+        'on-surface': '#1D1B20',
+        'on-surface-variant': '#49454F',
+        'surface-container-low': '#F7F2FA',
+        'surface-container': '#F3EDF7',
+        'surface-container-high': '#ECE6F0',
+        'surface-container-highest': '#E6E0E9',
+        'outline': '#79747E',
+        'outline-variant': '#CAC4D0',
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#C4EED0',
+        'on-success-container': '#07210E',
+        'warning': '#7C5800',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDEA4',
+        'on-warning-container': '#271900',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-sm-mobile': ['30px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant/50 px-page-margin h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">LEAF</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span>
+        </button>
+        <a href="../privacy-notice/PrivacyNotice.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Help" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined" aria-hidden="true">help</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Greeting & Offline Indicator -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">My Forms</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Hello, Jessa Mae Reyes</p>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant">
+          <span class="material-symbols-outlined text-body-md text-success" aria-hidden="true">cloud_done</span>
+          <span>Offline – saved</span>
+        </span>
+      </div>
+
+      <!-- 1. Banner -->
+      <section class="rounded-md bg-primary-container text-on-primary-container p-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-start gap-gutter-md flex-1 min-w-0">
+          <span class="material-symbols-outlined text-on-primary-container shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-container">Evaluation Period Active</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container/90 text-pretty">First Semester, Academic Year 2026-2027 evaluations close on December 20, 2026.</p>
+          </div>
+        </div>
+        <a href="../privacy-notice/PrivacyNotice.html" data-design-text-token="label-md" class="shrink-0 font-label text-label-md bg-primary text-on-primary px-gutter-md py-gutter-sm rounded-full hover:opacity-90">View Guidelines</a>
+      </section>
+
+      <!-- 2. Stat Tiles -->
+      <section class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container-low border border-outline-variant/60 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Forms Done</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container bg-success-container px-gutter-xs py-0.5 rounded-xs tabular-nums">+1</span>
+          </div>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">3</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">of 6 done</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+            <div class="h-full w-1/2 rounded-full bg-primary"></div>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">vs yesterday</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container-low border border-outline-variant/60 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pending Forms</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container bg-warning-container px-gutter-xs py-0.5 rounded-xs tabular-nums">-1</span>
+          </div>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">3</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">of 6 total</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+            <div class="h-full w-1/2 rounded-full bg-secondary"></div>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">vs yesterday</span>
+        </article>
+      </section>
+
+      <!-- 3. Enrolled Subjects List -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Enrolled Subjects Evaluation</h2>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">6</span>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs h-8 px-gutter-md rounded-sm border border-outline-variant text-on-surface-variant font-label text-label-md hover:bg-surface-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">filter_list</span>
+            <span data-design-text-token="label-md">Filter</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Card 1: IT 311 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-primary">IT 311</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-sm">Done</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Systems Integration and Architecture</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Engr. Maria Santos · First Semester · Lecture</p>
+              </div>
+              <span data-design-text-token="label-md" class="shrink-0 font-label text-label-md bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-sm">Done</span>
+            </div>
+          </article>
+
+          <!-- Card 2: IT 312 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-primary">IT 312</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-sm">Done</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Information Assurance and Security</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dr. Alan Turing Cruz · First Semester · Lecture</p>
+              </div>
+              <span data-design-text-token="label-md" class="shrink-0 font-label text-label-md bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-sm">Done</span>
+            </div>
+          </article>
+
+          <!-- Card 3: IT 313 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-primary">IT 313</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-sm">Done</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Quantitative Methods</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Prof. Elena Gomez · First Semester · Lecture</p>
+              </div>
+              <span data-design-text-token="label-md" class="shrink-0 font-label text-label-md bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-sm">Done</span>
+            </div>
+          </article>
+
+          <!-- Card 4: IT 314 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-primary">IT 314</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-0.5 rounded-sm">Pending</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Web Systems and Technologies</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Engr. Ramon Bautista · First Semester · Laboratory</p>
+              </div>
+              <a href="../rating-form-1/RatingFormPart1.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center h-10 px-gutter-xl rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+                <span data-design-text-token="label-lg">Rate</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Primary Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] h-20 bg-surface-container border-t border-outline-variant/50 grid grid-cols-3 items-center px-gutter-sm z-30">
+      <a href="../my-forms/MyForms.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-secondary-container" aria-current="page">
+        <div class="w-16 h-8 rounded-full bg-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assignment</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md">My Forms</span>
+      </a>
+      <a href="../report-a-problem/ReportAProblem.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+        <div class="w-16 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Report a Problem</span>
+      </a>
+      <a href="../profile/Profile.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+        <div class="w-16 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">person</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

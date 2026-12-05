@@ -1,0 +1,83 @@
+# LEAF - CTU Danao Faculty Assessment
+
+LEAF (Learner Evaluation and Assessment of Faculty) is a SAST-only site:
+students rate their instructors; the Student Affairs Office (SAO) runs it.
+Rules live in docs/SPEC.md. Decisions that refine the spec live in
+docs/DECISIONS.md. Designs live in Design/. Read them before changing a feature.
+The build plan is "LEAF build guide implementing with Claude Code.md";
+docs/PROGRESS.md says which phase is done.
+
+## Roles (only two)
+- Student: mobile-first PWA. Signs in with Student ID + password. First
+  sign-in and forgot password use Student ID + birthdate. Custom session
+  (signed httpOnly cookie), NOT Supabase Auth.
+- SAO admin: desktop web under /admin. Supabase Auth email + password,
+  mandatory TOTP 2FA (aal2), must choose own password on first sign-in.
+- Instructors have no login. They are records that get rated.
+
+## Stack
+Next.js 16 (App Router, server actions) + TypeScript strict, Supabase Postgres,
+Tailwind 4, Zod 4, SheetJS (imports), @react-pdf/renderer (reports),
+Serwist (PWA), Vitest (unit), Playwright (e2e). Package manager: pnpm.
+
+## Supabase status: PLACEHOLDER
+No Supabase project is connected yet. .env.local holds placeholder values
+(copy of .env.example). Migrations are written in supabase/migrations/ but
+have not been applied. Code must build and unit tests must pass without a
+database; anything that needs the DB fails with a clear "not configured"
+error from src/lib/db/server.ts, never at import time.
+
+## Hard rules
+- The browser never talks to the database. All reads/writes go through
+  server code using the service-role client in src/lib/db/server.ts.
+- RLS is ON for every table with no policies. Never add an anon policy.
+- Every admin action calls requireAdmin(); every student action calls
+  requireStudent(). Validate all input with Zod.
+- Never show a student their score. Never show the SAO which student gave
+  which answer. Comments are shown unnamed.
+- Birthdates are stored only as HMAC hashes (BIRTHDATE_PEPPER).
+- Schema changes only through new files in supabase/migrations/.
+  Never edit an applied migration.
+- Times shown in Asia/Manila.
+
+## Questionnaire and scoring (src/modules/sast/)
+- 30 required items, 3 parts of 10: I Management (1-10), II Performance
+  (11-20), III Personality (21-30). Scale 5..1. Optional comment (2,000 chars).
+- Means are integers in hundredths (4.86 -> 486). Part means rounded half
+  up; overall mean = average of the shown part means rounded UP. Verbal
+  description: O >= 4.20, VS >= 3.40, S >= 2.60, F >= 1.80, else U.
+  Flagged = overall S or lower.
+- Scoring is pure functions with unit tests. Do not change cut-offs
+  without updating the tests and docs/SPEC.md.
+
+## Design
+- Student UI: Design/stitch_ctu_danao_leaf_portal/ (Material 3, primary
+  #6750A4, Roboto, 390px frame, bottom nav: My Forms, Report a Problem, Profile).
+- SAO UI: Design/stitch_leaf_sao_admin_portal/ (Slate, primary #7B50D9,
+  Inter + JetBrains Mono for numbers, 240px sidebar, 1440px).
+- Both sides share token NAMES with different values. src/styles/tokens.css
+  maps names to CSS variables (@theme inline); src/styles/student.css sets
+  them under .theme-student and src/styles/sao.css under .theme-sao. The
+  route-group layouts put the theme class on their wrapper.
+  Never hard-code hex colours in components.
+- Icons: Material Symbols via <Icon name="..."/> (src/components/ui/Icon.tsx).
+  The font is subset to ICON_NAMES; add a name there before using it.
+- The Stitch HTML is a visual reference: rebuild it as React components,
+  do not paste it. Ignore its sample names and numbers.
+- Do not read Design/stitch_ctu_danao_leaf_portal/submitted/code.html in
+  full (1 MB embedded image).
+
+## Layout
+src/app/(student)/...   student pages
+src/app/admin/...       SAO pages
+src/app/dev/kit         component gallery (both themes)
+src/modules/<feature>/  logic per feature (sast, imports, periods, ...)
+src/components/student, src/components/sao, src/components/ui
+
+## Commands
+pnpm dev | pnpm test | pnpm test:e2e | pnpm lint | pnpm typecheck
+pnpm supabase start | pnpm supabase db reset | pnpm supabase migration new <name>
+
+## Definition of done for any change
+typecheck, lint and unit tests pass; new logic has tests; CLAUDE.md
+and docs/PROGRESS.md updated if behaviour changed.
