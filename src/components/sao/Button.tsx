@@ -18,6 +18,8 @@ type Common = {
   size?: "sm" | "md";
   className?: string;
   children?: React.ReactNode;
+  /** Needed when there is no text, only the icon. */
+  "aria-label"?: string;
 };
 
 /** SAO button (button-primary / button-with-icon). Icon-only when there are no children: pass aria-label. */
@@ -31,7 +33,7 @@ export function Button(
       | (React.ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
     ),
 ) {
-  const { variant = "primary", icon, size = "md", className, children, ...rest } = props;
+  const { variant = "primary", icon, size = "md", className, children, "aria-label": label, ...rest } = props;
   const cls = cx(
     "inline-flex items-center justify-center gap-2 rounded font-label text-label-lg transition-colors duration-state-change",
     "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:outline-none",
@@ -48,19 +50,19 @@ export function Button(
   );
   if ("href" in rest && rest.href !== undefined && "download" in rest && rest.download)
     return (
-      <a href={rest.href} download className={cls}>
+      <a href={rest.href} download aria-label={label} className={cls}>
         {inner}
       </a>
     );
   if ("href" in rest && rest.href !== undefined)
     return (
-      <Link href={rest.href} className={cls}>
+      <Link href={rest.href} aria-label={label} className={cls}>
         {inner}
       </Link>
     );
   const { type = "button", ...buttonProps } = rest as React.ButtonHTMLAttributes<HTMLButtonElement>;
   return (
-    <button type={type} className={cls} {...buttonProps}>
+    <button type={type} aria-label={label} className={cls} {...buttonProps}>
       {inner}
     </button>
   );

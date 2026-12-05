@@ -5,6 +5,7 @@ import {
   collegeReport,
   instructorResult,
   itemMeans,
+  itemMeansFromTotals,
   partSums,
   resultFromTotals,
 } from "./aggregate";
@@ -157,5 +158,28 @@ describe("resultFromTotals", () => {
     expect(() => resultFromTotals(t.slice(0, 2))).toThrow(/every part/);
     expect(() => resultFromTotals([{ ...t[0]!, answers: 9 }, t[1]!, t[2]!])).toThrow(/part 1/);
     expect(() => resultFromTotals(t.map((p) => ({ ...p, forms: 0, answers: 0, sum: 0 })))).toThrow(/no counted/);
+  });
+});
+
+describe("itemMeansFromTotals", () => {
+  const totalsOf = (forms: Form[]) =>
+    Array.from({ length: 30 }, (_, i) => ({
+      no: i + 1,
+      forms: forms.length,
+      sum: forms.reduce((n, f) => n + f[i + 1]!, 0),
+    }));
+
+  it("gives the same item means as the forms themselves", () => {
+    const cases: Form[][] = [
+      [form(5, 4, 3), form(3, 4, 5), form(4, 4, 4, { 7: 1, 22: 2 })],
+      times(7, form(3, 3, 2, { 30: 5 })),
+      [form(5, 5, 5, { 1: 4 }), form(4, 3, 3), form(2, 2, 2), form(1, 5, 1, { 12: 4 })],
+    ];
+    for (const forms of cases) expect(itemMeansFromTotals(totalsOf(forms))).toEqual(itemMeans(forms));
+  });
+
+  it("is empty with no forms and refuses a missing item", () => {
+    expect(itemMeansFromTotals([])).toEqual([]);
+    expect(() => itemMeansFromTotals(totalsOf([form(5, 5, 5)]).slice(1))).toThrow(/item 1/);
   });
 });

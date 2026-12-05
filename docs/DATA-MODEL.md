@@ -65,6 +65,12 @@ Only the service role (server code) reads or writes.
 | `period_progress_rows(period)` | Per student per section: forms due, submitted, started, not mine, activated. No scores |
 | `period_instructor_progress(period)` | Per instructor: classes, forms due, submitted, not mine |
 | `period_instructor_sums(period)` | Per instructor per part: counted forms, score sum, answers (means are computed in src/modules/sast) |
+| `period_result_instructors(period)` | Every instructor with a class in the period: name and rank as frozen at close, own college, programs taught |
+| `period_instructor_classes(period, instructor)` | Their classes: course code, title, section, students due, forms submitted |
+| `period_instructor_forms(period, instructor)` | Their counted forms (ids only; used by the three below) |
+| `period_class_sums(period, instructor)` | Per class per part: counted forms, score sum, answers |
+| `period_item_sums(period, instructor)` | Per item: counted forms, score sum |
+| `period_instructor_comments(period, instructor)` | Comment text only, random order |
 | `set_setting(key, value, actor)` | Change a setting (logged); checks the sign-in method value |
 | `remove_admin(target, actor)` | Remove another SAO; refused for yourself or below 2 accounts (logged) |
 | `claim_student`, `reset_student_password`, `bump_student_session`, `unclaim_student` | Student account lifecycle |

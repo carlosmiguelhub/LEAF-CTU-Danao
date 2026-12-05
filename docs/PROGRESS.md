@@ -184,4 +184,28 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   logs), settings forms. e2e: new SAO pages redirect to sign-in, the CSV needs a session, Report a Problem from
   sign-in; the live report test (and the 5-an-hour refusal) skips until Supabase is configured.
 
-## Next: Phase 10 — Results, Instructor detail, PDF reports
+## Phase 10: Results, Instructor detail, PDF reports — built 2026-12-06 (live pages wait for Supabase)
+- **Migration `20261206000011_results.sql`:** `period_result_instructors` (snapshot names, own college, programs
+  taught), `period_instructor_classes`, `period_instructor_forms`, `period_class_sums`, `period_item_sums`,
+  `period_instructor_comments` (text only, random order). Sums and counts only; service role only.
+- **Results** (`/admin/results`): Management, Performance, Personality, Overall (mean + VD), forms; flagged rows
+  yellow; filters in the URL (period, college, program, everyone / flagged, order, search), 50 a page, rating
+  legend, CSV export (`/admin/results/export`, logged). While open: a Provisional notice and no PDF.
+- **Instructor page** (`/admin/results/[id]?period=`): respondents, overall + VD, the three parts, response
+  rate, per class, all 30 item means (weak ones shaded), comments unnamed in random order, instructor PDF.
+- **Reports** (`/admin/reports`): per college: instructors, flagged, last downloaded, PDF; a preview of one
+  college's report with per-instructor PDFs; download history. Closed periods only.
+- **PDFs** (`src/modules/reports`): the SAST Consolidated Report per college and the instructor report, long
+  bond, rendered in route handlers (`/admin/reports/college`, `/admin/reports/instructor`), each download logged.
+  `/dev/report` shows both with made-up data (development only).
+- **Tests:** `tests/db/results.test.ts` seeds the forms in `tests/fixtures/results`, closes the period, renders
+  both PDFs, reads their text back and checks every number against the hand-calculated sheets there (half-up,
+  round-up and cut-off edges, a voided and an unsent form, another college, an instructor with no forms, a rename
+  after close). PDF page plan checked on rendered PDFs (56 / 66 rows, signature kept with the last rows).
+  e2e: new pages and downloads redirect to sign-in; the sample PDFs render in Next. 271 unit + DB tests in all.
+
+## All 10 phases built. Waiting on Supabase
+- Create the project, put its keys in `.env.local`, `pnpm supabase db reset`, `pnpm db:types`.
+- Create the first two SAO accounts (`pnpm admin:create`), then run the live e2e tests (they skip until then).
+- From the SAO: the confirmed questionnaire wording, their letterhead and signatories for the PDF, the open
+  questions in docs/SPEC.md.

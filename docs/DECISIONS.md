@@ -149,3 +149,31 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     activity leaves out sign-ins and student account events.
 60. **CSV exports** (the reminder list) start with a BOM, use CRLF, and prefix cells starting with = + - @ with an
     apostrophe so a crafted name can't run as a spreadsheet formula (`src/lib/csv.ts`). Each export is logged.
+61. **Results and reports read the snapshot taken at close** (else the record as it is now, while open): name,
+    rank and the instructor's own college. A later edit to an instructor never changes a closed period's report.
+    The per-college PDF lists an instructor under their own college, whichever college's sections they taught.
+62. **The Results program filter** lists instructors who taught at least one section of that program. Their means
+    stay pooled over all their classes (docs/SPEC.md); the page says so when the filter is on.
+63. **Instructors with classes but no counted forms** are left off Results and the PDFs (there is nothing to
+    report). Their instructor page still opens and shows their classes with 0 forms.
+64. **Response rate** = forms submitted ÷ students due over the instructor's classes ("not my class" left out),
+    shown with both counts. Respondents = counted forms (submitted, not voided).
+65. **Comments are shown as text only, in a fresh random order each time**, with no class or section beside
+    them (the design shows a section label; in a small class that could point to the writer). Item means show
+    for every instructor with forms: there is no minimum number of respondents (none in the spec).
+66. **Provisional view:** while a period is open, Results and instructor pages carry a "Provisional" notice and
+    no PDF button; the PDF routes refuse (409). The CSV export still works, with "Provisional" on every row and
+    in the file name. Reports lists closed periods only.
+67. **PDF layout:** long bond, built-in PDF fonts (Helvetica, Courier: nothing to download or ship). The college
+    report has fixed row heights so its pages are planned exactly (`paginateReport`): 56 rows on page 1, 66 on
+    later pages, and the signature block never alone (the last 3 rows go over with it). Long names shrink to
+    6 pt, then end in "…". Flagged rows are yellow. Characters the PDF fonts can't print: emoji are dropped,
+    others show as "?"; the web page shows the full text. Signature names are left blank to be written by hand
+    (the SAO hasn't given them); the letterhead is plain text in `src/modules/reports/pdf-common.tsx` until the
+    SAO sends theirs (SPEC.md open question).
+68. **Each PDF download is logged** (`report.download`, with the college or instructor and the period), and so is
+    the Results CSV (`results.export`). Reports shows each college's last download and the download history,
+    so the SAO can see which colleges were sent theirs.
+69. **No college mean.** The Reports design shows a "College Mean"; the spec defines no such figure, so Reports
+    shows instructors listed, forms counted and flagged instead. "vs previous semester" changes in the instructor
+    design are left out too, until there is a previous period to compare with.

@@ -1,50 +1,81 @@
 import "server-only";
 import { fetchAll } from "@/lib/db/fetch-all";
 import { db } from "@/lib/db/server";
-import { type PartTotals, type Result, resultFromTotals } from "@/modules/sast/aggregate";
-import { reportName } from "@/modules/sast/scoring";
+import { type DetailDb, type InstructorDetail, detailFromDb } from "./detail";
+import {
+  type InstructorRow,
+  type PersonDb,
+  type ResultPerson,
+  type SumDb,
+  buildRows,
+  personFromDb,
+  totalsByInstructor,
+} from "./table";
 
-/** Results reads. Admin pages only. Means come from src/modules/sast; nothing is rounded here. */
+/**
+ * Results reads. Admin pages and report routes only (the caller has passed requireAdmin()). Sums and counts come
+ * from the database; src/modules/sast turns them into means. Never one student's answers.
+ */
 
-export type InstructorRow = { instructorId: number; name: string; collegeCode: string; result: Result };
+export type { InstructorRow } from "./table";
+
+type DbResult<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+
+/** Every instructor with a class in the period, as frozen at close (else as they are now). */
+export async function resultPeople(periodId: number): Promise<ResultPerson[]> {
+  const rows = await fetchAll<PersonDb>(
+    (from, to) =>
+      db()
+        .rpc("period_result_instructors", { p_period: periodId })
+        .order("instructor_id")
+        .range(from, to) as unknown as DbResult<PersonDb>,
+    "result instructors",
+  );
+  return rows.map(personFromDb);
+}
 
 /** Every instructor with counted forms in the period, alphabetical by report name. */
 export async function instructorResults(periodId: number): Promise<InstructorRow[]> {
-  type Db = { instructor_id: number; part: 1 | 2 | 3; forms: number; score_sum: number; answers: number };
-  const sums = await fetchAll<Db>(
-    (from, to) =>
-      db()
-        .rpc("period_instructor_sums", { p_period: periodId })
-        .order("instructor_id")
-        .order("part")
-        .range(from, to) as unknown as PromiseLike<{ data: Db[] | null; error: { message: string } | null }>,
-    "instructor sums",
-  );
-  const totals = new Map<number, PartTotals[]>();
-  for (const s of sums) {
-    totals.set(s.instructor_id, [
-      ...(totals.get(s.instructor_id) ?? []),
-      { part: s.part, forms: s.forms, sum: s.score_sum, answers: s.answers },
-    ]);
+  const [people, sums] = await Promise.all([
+    resultPeople(periodId),
+    fetchAll<SumDb>(
+      (from, to) =>
+        db()
+          .rpc("period_instructor_sums", { p_period: periodId })
+          .order("instructor_id")
+          .order("part")
+          .range(from, to) as unknown as DbResult<SumDb>,
+      "instructor sums",
+    ),
+  ]);
+  return buildRows(people, totalsByInstructor(sums));
+}
+
+/** One instructor's page or PDF: null if they had no class in the period. */
+export async function getInstructorDetail(periodId: number, instructorId: number): Promise<InstructorDetail | null> {
+  const args = { p_period: periodId, p_instructor: instructorId };
+  const [person, classes, classSums, itemSums, comments] = await Promise.all([
+    db().rpc("period_result_instructors", { p_period: periodId }).eq("instructor_id", instructorId).maybeSingle(),
+    db().rpc("period_instructor_classes", args),
+    db().rpc("period_class_sums", args),
+    db().rpc("period_item_sums", args),
+    db().rpc("period_instructor_comments", args),
+  ]);
+  for (const [what, r] of Object.entries({ person, classes, classSums, itemSums, comments })) {
+    if (r.error) throw new Error(`instructor ${what}: ${r.error.message}`);
   }
-  const ids = [...totals.keys()];
-  const people = new Map<number, { name: string; collegeCode: string }>();
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await db()
-      .from("instructors")
-      .select("id, last_name, first_name, middle_initial, colleges(code)")
-      .in("id", ids.slice(i, i + 200));
-    if (error) throw new Error(`instructors: ${error.message}`);
-    for (const r of data ?? []) {
-      const college = r.colleges as unknown as { code: string } | null;
-      people.set(r.id, { name: reportName(r), collegeCode: college?.code ?? "" });
-    }
-  }
-  return ids
-    .map((id) => ({
-      instructorId: id,
-      ...(people.get(id) ?? { name: "(deleted)", collegeCode: "" }),
-      result: resultFromTotals(totals.get(id)!),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  if (!person.data) return null;
+  return detailFromDb(personFromDb(person.data as PersonDb), {
+    classes: (classes.data ?? []) as DetailDb["classes"],
+    classSums: (classSums.data ?? []) as DetailDb["classSums"],
+    itemSums: (itemSums.data ?? []) as DetailDb["itemSums"],
+    comments: (comments.data ?? []) as DetailDb["comments"],
+  });
+}
+
+/** Programs, for the Results program filter. */
+export async function allPrograms(): Promise<{ id: number; code: string; collegeId: number }[]> {
+  const { data, error } = await db().from("programs").select("id, code, college_id").order("code");
+  if (error) throw new Error(`programs: ${error.message}`);
+  return (data ?? []).map((p) => ({ id: p.id, code: p.code, collegeId: p.college_id }));
 }

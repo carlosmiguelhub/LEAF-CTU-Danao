@@ -51,6 +51,7 @@ const WORDS: Record<string, string> = {
   "problem.reopen": "opened a problem report again",
   "progress.export": "exported the reminder list",
   "setting.change": "changed a setting",
+  "results.export": "exported results",
   "report.download": "downloaded a report",
 };
 
@@ -84,7 +85,7 @@ export function areaPatterns(area: AuditArea): string[] {
     case "records":
       return ["instructor.%", "subject.%", "college.%", "program.%", "class.%", "response.%", "semester.%"];
     case "export":
-      return ["progress.export", "report.%"];
+      return ["progress.export", "results.export", "report.%"];
     case "student":
       return ["student.%"];
     default:

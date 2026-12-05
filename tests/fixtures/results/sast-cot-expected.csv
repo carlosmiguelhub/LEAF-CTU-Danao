@@ -1,0 +1,5 @@
+no,name,forms,answers_per_part,sum_i,sum_ii,sum_iii,management,vd_i,performance,vd_ii,personality,vd_iii,overall,vd,flagged
+1,"ABAD, BEN",3,30,100,101,102,3.33,S,3.37,S,3.40,VS,3.37,S,yes
+2,"BAUTISTA, ANA L.",4,40,194,171,133,4.85,O,4.28,O,3.33,S,4.16,VS,no
+3,"CRUZ, CARLA M.",1,10,50,42,41,5.00,O,4.20,O,4.10,VS,4.44,O,no
+4,"DELA CRUZ, DANTE",2,20,35,36,52,1.75,U,1.80,F,2.60,S,2.05,F,yes

@@ -129,3 +129,17 @@ export function resultFromTotals(totals: readonly PartTotals[]): Result {
   const mean = overallMean(parts.map((p) => p.mean));
   return { forms, parts, overall: { mean, vd: verbal(mean) }, flagged: isFlagged(mean) };
 }
+
+/** One item's total over an instructor's counted forms, as period_item_sums returns it. */
+export type ItemTotals = { no: number; forms: number; sum: number };
+
+/** The 30 item means from item totals: same rounding as itemMeans() over the forms themselves. */
+export function itemMeansFromTotals(totals: readonly ItemTotals[]): ReturnType<typeof itemMeans> {
+  if (totals.length === 0) return [];
+  return ITEMS.map((item) => {
+    const t = totals.find((x) => x.no === item.no);
+    if (!t || t.forms === 0) throw new Error(`item ${item.no} has no answers`);
+    const mean = partMean({ sum: t.sum, answers: t.forms });
+    return { no: item.no, text: item.text, part: partOf(item.no).no, mean, vd: verbal(mean) };
+  });
+}

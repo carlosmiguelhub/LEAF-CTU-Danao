@@ -84,9 +84,10 @@ src/app/admin/(signin)  SAO sign-in steps (no shell)
 src/app/admin/(app)     SAO pages behind requireAdmin(), with sidebar;
                         start each page with <AdminTopBar/>
 src/lib/auth            requireAdmin(), sign-in rules, lockouts, idle cookie
-src/app/dev/kit         component gallery (both themes); /dev/rating previews the rating form
+src/app/dev/kit         component gallery (both themes); /dev/rating previews the rating form;
+                        /dev/report shows the two PDFs with made-up data
 src/modules/<feature>/  logic per feature (sast, imports, periods, forms, progress,
-                        problems, results, settings, audit, dashboard)
+                        problems, results, reports, settings, audit, dashboard)
 src/components/student, src/components/sao, src/components/ui
 
 SAO forms: <ActionForm> (components/sao/ActionForm.tsx) + a server action
@@ -104,7 +105,14 @@ SAO pages keep their state in the URL (filters, page, open drawer) via a
 read*Params / *Href pair in the feature module. Counts for Progress and the
 dashboard come from period_progress_rows + src/modules/progress/summary.ts;
 means from period_instructor_sums + resultFromTotals (src/modules/sast).
-CSV downloads: toCsv() in src/lib/csv.ts (BOM, formula guard), log each one.
+Results and reports read names and colleges from the snapshot taken at close
+(period_result_instructors); pure mapping in src/modules/results (table.ts,
+detail.ts), PDFs in src/modules/reports (@react-pdf/renderer, built-in fonts,
+long bond; pass text through pdfText()). PDFs are final results only: refuse
+while the period is open. No React context/hooks in PDF components (route
+handlers run React's server build).
+CSV and PDF downloads: toCsv() in src/lib/csv.ts (BOM, formula guard); log
+each download with audit().
 
 Scheduled jobs: Vercel Cron (vercel.json) calls /api/cron/* with
 Authorization: Bearer CRON_SECRET, checked by cronAuthorized() (src/lib/cron.ts).
