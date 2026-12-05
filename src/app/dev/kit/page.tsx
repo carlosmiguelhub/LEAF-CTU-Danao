@@ -16,7 +16,15 @@ import { TopBar } from "@/components/sao/TopBar";
 
 export const metadata = { title: "Component kit" };
 
-type Row = { id: string; name: string; m: string; p: string; s: string; overall: string; vd: "O" | "VS" | "S" | "F" | "U" };
+type Row = {
+  id: string;
+  name: string;
+  m: string;
+  p: string;
+  s: string;
+  overall: string;
+  vd: "O" | "VS" | "S" | "F" | "U";
+};
 const SAMPLE: Row[] = [
   { id: "1", name: "SAMPLE, INSTRUCTOR A.", m: "4.84", p: "4.30", s: "3.33", overall: "4.16", vd: "VS" },
   { id: "2", name: "SAMPLE, INSTRUCTOR B.", m: "4.90", p: "4.88", s: "4.75", overall: "4.85", vd: "O" },
@@ -37,7 +45,7 @@ export default function KitPage() {
         <h1 className="mb-6 font-headline text-headline-sm">Student kit · Material 3</h1>
         <div className="flex flex-wrap items-start gap-10">
           {/* transform makes the fixed BottomNav sit inside this phone frame */}
-          <div className="relative h-[760px] w-[390px] overflow-y-auto bg-surface shadow-sm [transform:translateZ(0)]">
+          <div className="relative h-[760px] w-[390px] [transform:translateZ(0)] overflow-y-auto bg-surface shadow-sm">
             <AppBar
               actions={
                 <>
@@ -109,9 +117,19 @@ export default function KitPage() {
             />
             <main className="flex max-w-[1200px] flex-col gap-6 p-8">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatCard label="Active Evaluation Period" icon="calendar_today" value="SY 2026-2027" note="First Semester" />
+                <StatCard
+                  label="Active Evaluation Period"
+                  icon="calendar_today"
+                  value="SY 2026-2027"
+                  note="First Semester"
+                />
                 <StatCard label="Forms Submitted" icon="assignment_turned_in" value="1,234" note="of 2,000 expected" />
-                <StatCard label="Completion Rate" icon="donut_large" value="61.7%" chip={{ text: "open", tone: "success" }} />
+                <StatCard
+                  label="Completion Rate"
+                  icon="donut_large"
+                  value="61.7%"
+                  chip={{ text: "open", tone: "success" }}
+                />
                 <StatCard
                   label="Flagged Instructors"
                   icon="warning"
@@ -161,7 +179,11 @@ export default function KitPage() {
                 rowKey={(r) => r.id}
                 highlight={flagged}
                 columns={[
-                  { key: "name", header: "Instructor", cell: (r) => <span className="font-title text-title-md">{r.name}</span> },
+                  {
+                    key: "name",
+                    header: "Instructor",
+                    cell: (r) => <span className="font-title text-title-md">{r.name}</span>,
+                  },
                   { key: "m", header: "Management", numeric: true, cell: (r) => r.m },
                   { key: "p", header: "Performance", numeric: true, cell: (r) => r.p },
                   { key: "s", header: "Personality", numeric: true, cell: (r) => r.s },
@@ -169,7 +191,12 @@ export default function KitPage() {
                   { key: "vd", header: "VD", cell: (r) => <VdBadge vd={r.vd} /> },
                 ]}
               />
-              <DataTable caption="Empty" rows={[] as Row[]} rowKey={(r) => r.id} columns={[{ key: "x", header: "Empty state", cell: () => null }]} />
+              <DataTable
+                caption="Empty"
+                rows={[] as Row[]}
+                rowKey={(r) => r.id}
+                columns={[{ key: "x", header: "Empty state", cell: () => null }]}
+              />
             </main>
           </div>
         </div>

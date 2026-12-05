@@ -35,7 +35,9 @@ export function Input({ label, icon, hint, error, mono, className, id, ...input 
             "w-full rounded border bg-surface py-2.5 pr-3 text-ink placeholder:text-ink-2 focus:ring-1 focus:outline-none",
             mono ? "font-mono text-mono-md" : "font-body text-body-md",
             icon ? "pl-9" : "pl-3",
-            error ? "border-danger focus:border-danger focus:ring-danger" : "border-line focus:border-primary focus:ring-primary",
+            error
+              ? "border-danger focus:border-danger focus:ring-danger"
+              : "border-line focus:border-primary focus:ring-primary",
           )}
           {...input}
         />

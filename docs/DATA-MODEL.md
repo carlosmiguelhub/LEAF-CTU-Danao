@@ -1,0 +1,77 @@
+# Data model
+
+Source of truth: `supabase/migrations/`. Checked on every `pnpm test` by `tests/db/schema.test.ts`, which applies
+all migrations and the seed to an in-memory Postgres (PGlite), because Supabase is still a placeholder.
+
+Every table has RLS on with **no policies**, and `anon` / `authenticated` hold no table or function privileges.
+Only the service role (server code) reads or writes.
+
+## Tables
+
+| Table | Key columns | Purpose |
+| --- | --- | --- |
+| colleges | code, name | COT, CME, COE, CEAS. Groups sections and the per-college PDF |
+| programs | college_id, code | BSIT, BIT-ELX |
+| semesters | academic_year, term, is_current | One current semester at a time |
+| instructors | college_id, last/first/middle_initial, academic_rank | Rated records, no login |
+| subjects | college_id, course_code, title, units | "IT 314" (lecture + lab = one class for now) |
+| sections | semester_id, program_id, year_level, block, shift, code | `code` ("BSIT 3A Day") and `college_id` filled from the program |
+| classes | semester_id, instructor_id, subject_id, section_id | The thing being rated |
+| students | student_id (7 digits), names, suffix, college_id, birthdate_hash, password_hash, claimed_at, consent_at, session_version | Student accounts (custom sign-in) |
+| student_sections | student_id, section_id | Section membership |
+| enrolments | student_id, class_id | Who rates which class |
+| admins | user_id (auth.users), display_name, email, title, must_choose_password | SAO accounts. `title` is a label only |
+| settings | key, value (jsonb) | `student_sign_in_method` = "birthdate" or "last_name" |
+| audit_log | actor, action, target, detail, ip, at | Append-only log of every SAO write |
+| login_attempts | key, failures, first_failed_at, locked_until | Lockouts for students and SAO |
+| problem_reports | student_id, typed_student_id, page, message, ip_key, solved_at, solved_by | Report a problem inbox |
+| import_batches | semester_id, kind, file_name, status, report | Import review before publish |
+| questionnaire_items | item_no (1-30), part (1-3), part_title, text | The 30 SAST statements |
+| evaluation_periods | semester_id, status (draft/open/closed/cancelled), opens_at, closes_at, opened_at, closed_at | One per semester |
+| period_colleges | period_id, college_id | Colleges the period covers (editable only in draft) |
+| period_classes | period_id, class_id, snapshot | Classes frozen at open; report details frozen at close |
+| responses | period_id, class_id, enrolment_id, status, total_score, submitted_at, voided_* | One form |
+| answers | response_id, item_no, score 1-5 | One answer |
+| comments | response_id, body (≤ 2,000) | Optional comment, shown unnamed |
+| not_my_class | enrolment_id, period_id | Student hid a wrongly loaded class |
+
+## Constraints that carry the spec
+
+- **One response per student per class per period:** unique `(period_id, enrolment_id)` where not voided.
+- **One period per class per semester:** `period_classes.class_id` is unique, and one non-cancelled period per semester.
+- **One open period at a time:** partial unique index on `status = 'open'`.
+- Student IDs are seven digits. Scores 1-5. Items 1-30. Comments ≤ 2,000 characters.
+
+## Functions (service role only)
+
+| Function | Does |
+| --- | --- |
+| `open_period(period, actor)` | Draft → open; freezes classes of the chosen colleges; refuses if none; audits |
+| `close_period(period, actor)` | Open → closed; snapshot trigger freezes report details; audits students left |
+| `close_due_periods()` | For the scheduled job: closes every open period past `closes_at` |
+| `cancel_period(period, actor)` | Draft/open → cancelled while nothing is submitted; frees the classes |
+| `period_candidate_classes(period)` | Classes a draft would rate ("N classes would be rated") |
+| `period_students_left(period)` | Students with forms left (close warning) |
+| `class_snapshot(class)` | Instructor, rank, college, course code, section as a report prints them |
+| `student_open_form(student, class)` | The student's enrolment + open period for a class, or nothing |
+| `student_save_answer(student, class, item, score)` | Autosave one tap |
+| `student_save_comment(student, class, text)` | Save or clear the comment |
+| `student_submit(student, class)` | Submit; the DB checks 30 answers and computes the score. Returns nothing |
+| `student_set_not_mine(student, class, bool)` | Mark / restore "not my class" |
+| `claim_student`, `reset_student_password`, `bump_student_session`, `unclaim_student` | Student account lifecycle |
+| `audit(actor, action, target, detail)` | Append to the audit log |
+
+## Triggers
+
+- Responses start `in_progress`; become `submitted` only through `check_submission` (open period, 30 answers, score computed).
+- Submitted responses, their answers and comment can't change or be deleted; the only change is a one-time SAO void
+  (admin + reason, audited), or the student link going null if the student is deleted.
+- A student who submitted a form can't be deleted.
+- `audit_log` is append-only; `audit_log`, `responses`, `answers`, `comments` can't be truncated.
+- Period status only moves draft → open → closed, or draft/open → cancelled. Colleges change only in draft.
+- Closing snapshots every class; a snapshot can't be changed afterwards.
+
+## Types
+
+`pnpm db:types` writes `src/lib/db/database.types.ts` from a running local Supabase. Not generated yet (placeholder
+phase); the client in `src/lib/db/server.ts` is untyped until then.

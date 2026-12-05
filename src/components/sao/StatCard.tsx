@@ -41,5 +41,7 @@ const CHIP = {
 };
 
 export function Chip({ tone, children }: { tone: keyof typeof CHIP; children: React.ReactNode }) {
-  return <span className={cx("rounded-full px-2 py-0.5 font-mono text-mono-sm tabular-nums", CHIP[tone])}>{children}</span>;
+  return (
+    <span className={cx("rounded-full px-2 py-0.5 font-mono text-mono-sm tabular-nums", CHIP[tone])}>{children}</span>
+  );
 }

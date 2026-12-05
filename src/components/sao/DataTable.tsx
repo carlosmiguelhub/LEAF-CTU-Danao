@@ -32,7 +32,11 @@ export function DataTable<T>({
         <thead className="border-b border-line bg-surface-2">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cx("px-5 py-3 font-label text-label-md text-ink-2", c.numeric && "text-right")}>
+              <th
+                key={c.key}
+                scope="col"
+                className={cx("px-5 py-3 font-label text-label-md text-ink-2", c.numeric && "text-right")}
+              >
                 {c.header}
               </th>
             ))}
@@ -50,7 +54,7 @@ export function DataTable<T>({
               <tr
                 key={rowKey(row)}
                 className={cx(
-                  "transition-colors duration-state-change",
+                  "duration-state-change transition-colors",
                   highlight?.(row) ? "bg-warning-soft" : "hover:bg-surface-2",
                 )}
               >
@@ -59,7 +63,9 @@ export function DataTable<T>({
                     key={c.key}
                     className={cx(
                       "px-5 py-3",
-                      c.numeric ? "text-right font-mono text-mono-md text-ink tabular-nums" : "font-body text-body-md text-ink",
+                      c.numeric
+                        ? "text-right font-mono text-mono-md text-ink tabular-nums"
+                        : "font-body text-body-md text-ink",
                       c.className,
                     )}
                   >

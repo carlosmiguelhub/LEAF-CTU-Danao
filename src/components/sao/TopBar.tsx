@@ -23,7 +23,7 @@ export function TopBar({
         {admin && (
           <Link
             href="/admin/settings"
-            className="flex items-center gap-2.5 rounded border border-line bg-surface py-1.5 pr-3 pl-2 transition-colors duration-state-change hover:bg-surface-2"
+            className="duration-state-change flex items-center gap-2.5 rounded border border-line bg-surface py-1.5 pr-3 pl-2 transition-colors hover:bg-surface-2"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft font-label text-label-md text-on-primary-soft">
               {initials(admin.name)}

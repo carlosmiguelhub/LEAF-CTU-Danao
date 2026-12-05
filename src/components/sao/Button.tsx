@@ -12,7 +12,13 @@ const VARIANTS: Record<Variant, string> = {
   danger: "bg-danger text-on-danger hover:opacity-95",
 };
 
-type Common = { variant?: Variant; icon?: IconName; size?: "sm" | "md"; className?: string; children?: React.ReactNode };
+type Common = {
+  variant?: Variant;
+  icon?: IconName;
+  size?: "sm" | "md";
+  className?: string;
+  children?: React.ReactNode;
+};
 
 /** SAO button (button-primary / button-with-icon). Icon-only when there are no children: pass aria-label. */
 export function Button(

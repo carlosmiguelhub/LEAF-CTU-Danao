@@ -41,7 +41,7 @@ export function Sidebar({ period, current }: { period: ActivePeriod; current?: s
                 href={item.href}
                 aria-current={on ? "page" : undefined}
                 className={cx(
-                  "flex items-center gap-3 rounded px-3 py-2 transition-colors duration-state-change",
+                  "duration-state-change flex items-center gap-3 rounded px-3 py-2 transition-colors",
                   on ? "bg-primary-soft text-on-primary-soft" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
                 )}
               >

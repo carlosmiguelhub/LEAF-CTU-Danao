@@ -35,7 +35,7 @@ export function BottomNav({ current }: { current?: string }) {
           >
             <span
               className={cx(
-                "flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-state-change",
+                "duration-state-change flex h-8 w-16 items-center justify-center rounded-full transition-colors",
                 on && "bg-secondary-container",
               )}
             >

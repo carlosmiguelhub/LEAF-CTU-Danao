@@ -14,7 +14,10 @@ const VD: Record<VdCode, { cls: string; title: string }> = {
 /** O / VS / S / F / U pill. */
 export function VdBadge({ vd, className }: { vd: VdCode; className?: string }) {
   return (
-    <span title={VD[vd].title} className={cx("rounded-full px-2.5 py-0.5 font-mono text-mono-sm", VD[vd].cls, className)}>
+    <span
+      title={VD[vd].title}
+      className={cx("rounded-full px-2.5 py-0.5 font-mono text-mono-sm", VD[vd].cls, className)}
+    >
       {vd}
     </span>
   );
@@ -29,9 +32,19 @@ const TONES = {
 };
 
 /** General status pill with an optional dot (Open, Draft, Unsolved...). */
-export function Badge({ tone = "neutral", dot, children }: { tone?: keyof typeof TONES; dot?: boolean; children: React.ReactNode }) {
+export function Badge({
+  tone = "neutral",
+  dot,
+  children,
+}: {
+  tone?: keyof typeof TONES;
+  dot?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <span className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label text-label-sm", TONES[tone])}>
+    <span
+      className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label text-label-sm", TONES[tone])}
+    >
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
       {children}
     </span>
