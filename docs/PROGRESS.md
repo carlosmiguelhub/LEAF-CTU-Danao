@@ -23,3 +23,16 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - `tests/db/schema.test.ts`: 22 tests on PGlite (in-memory Postgres) — runs in `pnpm test`, no Docker needed.
 - `src/lib/db/server.ts`: server-only service-role client; throws `DbNotConfiguredError` while placeholders.
 - **Not done (needs a live Supabase):** `pnpm supabase db reset` on the real stack, generated types (`pnpm db:types`).
+
+## Phase 2: scoring module — done 2026-12-05
+- `src/modules/sast/`: `instrument.ts` (30 items, 3 parts, 5..1 scale, short labels ≤ 9 chars),
+  `scoring.ts` (part means half up, overall rounded UP, O/VS/S/F/U, flagged = S or lower, form validation,
+  report names), `aggregate.ts` (per class, per instructor pooled across classes, per item, per college report).
+- Integer hundredths throughout, so 4.195 → 4.20 exactly.
+- 39 tests written first: boundaries, all-5s, all-1s, missing answer rejected, SPEC worked example
+  (4.84 / 4.30 / 3.33 → 4.16 VS), multi-class pooling, and a check that the migration's 30 items match
+  `instrument.ts` word for word.
+
+## Next: Phase 3 — SAO sign-in, 2FA and admin shell
+Needs a Supabase project (or `pnpm supabase start` with Docker Desktop running) to sign in for real.
+Without it, the UI and requireAdmin() can be built and unit-tested; the Playwright TOTP test waits for Supabase.

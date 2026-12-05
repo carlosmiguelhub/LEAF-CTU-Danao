@@ -1,6 +1,7 @@
 import { cx } from "@/components/ui/cx";
+import type { VdCode } from "@/modules/sast/instrument";
 
-export type VdCode = "O" | "VS" | "S" | "F" | "U";
+export type { VdCode };
 
 /** Verbal-description colours from results/code.html. S and lower are flagged, so they get solid fills. */
 const VD: Record<VdCode, { cls: string; title: string }> = {
