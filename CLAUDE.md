@@ -85,7 +85,8 @@ src/app/admin/(app)     SAO pages behind requireAdmin(), with sidebar;
                         start each page with <AdminTopBar/>
 src/lib/auth            requireAdmin(), sign-in rules, lockouts, idle cookie
 src/app/dev/kit         component gallery (both themes); /dev/rating previews the rating form
-src/modules/<feature>/  logic per feature (sast, imports, periods, ...)
+src/modules/<feature>/  logic per feature (sast, imports, periods, forms, progress,
+                        problems, results, settings, audit, dashboard)
 src/components/student, src/components/sao, src/components/ui
 
 SAO forms: <ActionForm> (components/sao/ActionForm.tsx) + a server action
@@ -98,6 +99,12 @@ PWA (student side only): src/app/sw.ts (Serwist) caches the app shell only,
 never pages or anything with student data; it runs in production builds
 (E2E_PROD=1 pnpm test:e2e to test it). Rating answers go to IndexedDB first
 (src/modules/forms/drafts.ts, draft-store.ts); clear drafts on submit and log out.
+
+SAO pages keep their state in the URL (filters, page, open drawer) via a
+read*Params / *Href pair in the feature module. Counts for Progress and the
+dashboard come from period_progress_rows + src/modules/progress/summary.ts;
+means from period_instructor_sums + resultFromTotals (src/modules/sast).
+CSV downloads: toCsv() in src/lib/csv.ts (BOM, formula guard), log each one.
 
 Scheduled jobs: Vercel Cron (vercel.json) calls /api/cron/* with
 Authorization: Bearer CRON_SECRET, checked by cronAuthorized() (src/lib/cron.ts).

@@ -19,6 +19,7 @@ export const ICON_NAMES = [
   "chevron_left",
   "chevron_right",
   "close",
+  "content_copy",
   "cloud_done",
   "cloud_off",
   "cloud_upload",

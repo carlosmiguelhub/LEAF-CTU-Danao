@@ -12,11 +12,26 @@ const live = readAuthConfig() !== null && db !== null;
 test.skip(({ isMobile }) => isMobile, "the SAO site is desktop only");
 
 test("an SAO page without a session goes to the sign-in page", async ({ page }) => {
-  for (const path of ["/admin", "/admin/imports", "/admin/records?tab=students", "/admin/periods?edit=new"]) {
+  for (const path of [
+    "/admin",
+    "/admin/imports",
+    "/admin/records?tab=students",
+    "/admin/periods?edit=new",
+    "/admin/progress?section=1",
+    "/admin/problem-reports?view=1",
+    "/admin/settings?tab=audit",
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/login$/);
   }
   await expect(page.getByRole("heading", { name: "LEAF SAO Sign In" })).toBeVisible();
+});
+
+test("the reminder list CSV needs an SAO session", async ({ request }) => {
+  const res = await request.get("/admin/progress/reminders", { maxRedirects: 0 });
+  expect([302, 303, 307, 308]).toContain(res.status());
+  expect(res.headers()["location"]).toMatch(/\/admin\/login/);
+  expect(res.headers()["content-type"] ?? "").not.toMatch(/csv/);
 });
 
 test("the scheduled close job refuses callers without the cron secret", async ({ request }) => {

@@ -115,3 +115,37 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     remembered in localStorage. Nothing shows once LEAF runs installed.
 47. **Icons** are drawn from the LEAF mark (white leaf on #6750A4): 192, 512, maskable 512 (glyph inside the safe
     zone) and a 180 px Apple touch icon, in `public/icons/`.
+48. **Completion rate counts students**, not forms: a student is done when every form still due is submitted
+    (classes marked "not my class" don't count; marking them all counts as done). Forms submitted ÷ due is shown
+    beside it. Both come from `period_progress_rows` and `src/modules/progress/summary.ts`.
+49. **A section's roster counts the classes of that section.** An irregular student with classes in two sections
+    appears in both rosters with that section's forms; overall totals count each student once.
+50. **Roster statuses:** Not signed in (account never activated), Not started (activated, no form touched),
+    In progress, Done. Names and statuses only; the roster never shows a score or an answer.
+51. **Progress and the dashboard show the open period, else the latest closed one.** Progress can switch to any
+    counted period. It re-reads every minute only while the period is open.
+52. **Flagged instructors on the dashboard** show while the period is open, marked Provisional, and as final once
+    it closes. Means come from part totals summed in Postgres (`period_instructor_sums`) through
+    `resultFromTotals` in src/modules/sast, which is tested to equal scoring from the forms themselves.
+53. **The dashboard's next step** follows the current semester: Import (no classes yet), Create the period, Open
+    the draft, or See results (closed). Nothing while a period is open: the dashboard is for monitoring then.
+54. **Problem reports have a category** (new nullable column; the six from the design, plus "Can't sign in").
+    Reports work signed out, from every sign-in page ("Trouble signing in?"), since that is the commonest
+    problem; a typed Student ID is kept as text only and never linked. The page sent from is a LEAF path only.
+55. **5 reports an hour** per device (HMAC of the IP with STUDENT_SESSION_SECRET, never the address) and per
+    signed-in student, counted in `submit_problem_report` under an advisory lock. The student isn't notified
+    when a report is solved; the SAO fixes the record and marks it solved (or opens it again).
+56. **Problem Reports has its own sidebar page** (`/admin/problem-reports`) rather than a Records tab, as in the
+    SAO design; SPEC.md's "Records > Problem reports" is read as this page.
+57. **SAO accounts live on Settings** (the design), not Records. Add gives a temporary password shown once on
+    screen; Reset gives a new one and removes every authenticator; Remove is refused for yourself and whenever
+    it would leave fewer than 2 accounts (checked in `remove_admin` under a table lock), then deletes the
+    Supabase sign-in. Titles are labels with no permissions.
+58. **Changing your own SAO password** checks the current one on a throwaway Supabase client (counted towards
+    the sign-in lockout) and then sets the new one with the service role. Email changes aren't offered: add a new
+    account instead.
+59. **The audit log viewer** shows every line, newest first, filterable by area, in words with the raw action
+    name under it. Student actors show as "A student" and student targets are hidden. The dashboard's recent
+    activity leaves out sign-ins and student account events.
+60. **CSV exports** (the reminder list) start with a BOM, use CRLF, and prefix cells starting with = + - @ with an
+    apostrophe so a crafted name can't run as a spreadsheet formula (`src/lib/csv.ts`). Each export is logged.

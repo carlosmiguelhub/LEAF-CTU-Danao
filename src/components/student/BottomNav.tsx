@@ -26,7 +26,8 @@ export function BottomNav({ current }: { current?: string }) {
         return (
           <Link
             key={item.href}
-            href={item.href}
+            // Report a Problem records the page it was opened from.
+            href={item.href === "/report" && !on ? `/report?from=${encodeURIComponent(active)}` : item.href}
             aria-current={on ? "page" : undefined}
             className={cx(
               "flex flex-col items-center justify-center gap-gutter-xs",

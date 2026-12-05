@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Choose a new password" };
 export default async function NewPasswordPage() {
   if (!(await ticketStudent("reset"))) redirect("/forgot?expired=1");
   return (
-    <AuthPage>
+    <AuthPage from="/forgot">
       <AuthHeader
         icon="key"
         step="Step 2 of 2"

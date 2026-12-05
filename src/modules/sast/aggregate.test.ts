@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { type Form, classResult, collegeReport, instructorResult, itemMeans, partSums } from "./aggregate";
+import {
+  type Form,
+  classResult,
+  collegeReport,
+  instructorResult,
+  itemMeans,
+  partSums,
+  resultFromTotals,
+} from "./aggregate";
 import { showMean } from "./scoring";
 
 /** A complete form: score per part (I, II, III), optionally overriding single items. */
@@ -128,5 +136,26 @@ describe("collegeReport", () => {
       [1, "ABAD, JOSE", "2.67", "S", true, 3],
       [2, "SANTOS, MARIA B.", "4.00", "VS", false, 2],
     ]);
+  });
+});
+
+describe("resultFromTotals", () => {
+  const totalsOf = (forms: Form[]) =>
+    partSums(forms).map((p) => ({ part: p.part, forms: forms.length, sum: p.sum, answers: p.answers }));
+
+  it("gives the same result as the forms themselves", () => {
+    const cases: Form[][] = [
+      [form(5, 4, 3), form(3, 4, 5), form(4, 4, 4, { 7: 1, 22: 2 })],
+      times(7, form(3, 3, 2)),
+      [form(5, 5, 5, { 1: 4 }), form(4, 3, 3)],
+    ];
+    for (const forms of cases) expect(resultFromTotals(totalsOf(forms))).toEqual(classResult(forms));
+  });
+
+  it("refuses totals that can't come from complete forms", () => {
+    const t = totalsOf([form(5, 5, 5)]);
+    expect(() => resultFromTotals(t.slice(0, 2))).toThrow(/every part/);
+    expect(() => resultFromTotals([{ ...t[0]!, answers: 9 }, t[1]!, t[2]!])).toThrow(/part 1/);
+    expect(() => resultFromTotals(t.map((p) => ({ ...p, forms: 0, answers: 0, sum: 0 })))).toThrow(/no counted/);
   });
 });

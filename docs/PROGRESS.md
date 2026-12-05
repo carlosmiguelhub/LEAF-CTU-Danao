@@ -165,4 +165,23 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   shows `/offline` (passes); "answers given offline reach the server" (`tests/e2e/rating.spec.ts`) skips until
   Supabase is configured.
 
-## Next: Phase 9 — Dashboard, Progress, Problem reports, Settings
+## Phase 9: Dashboard, Progress, Problem reports, Settings — built 2026-12-06 (live flows wait for Supabase)
+- **Migration `20261206000010_sao_pages.sql`:** `problem_reports.category`, `submit_problem_report` (5 an hour),
+  `set_problem_report_solved`, `period_progress_rows`, `period_instructor_progress`, `period_instructor_sums`,
+  `set_setting`, `remove_admin` (keeps 2). 6 PGlite tests.
+- **Dashboard** (`/admin`): period, forms submitted, completion rate, flagged instructors (provisional while open),
+  the semester's next step, completion by college, unsolved problem reports, recent SAO activity.
+- **Progress** (`/admin/progress`): totals, by college, sections furthest behind first with a copyable class
+  mayor link, by instructor, a section roster drawer (not signed in / not started / in progress / done), period
+  and college filters, refresh every minute while open, reminder list CSV (`/admin/progress/reminders`).
+- **Report a Problem** (`/report`): category, message, optional Student ID when signed out; linked from the bottom
+  bar and every sign-in page, records the page it came from. SAO list (`/admin/problem-reports`): unsolved /
+  solved / all, search, detail drawer, Mark solved / Open again.
+- **Settings** (`/admin/settings`): SAO accounts (add with a temporary password, reset password and 2FA, remove,
+  at least 2), My profile and password, student sign-in method, audit log viewer.
+- **Logic and tests:** 246 unit tests in all: progress roll-ups, `resultFromTotals` = scoring from forms, CSV
+  formula guard, problem form and page rules, next step, audit wording (checked against every action the code
+  logs), settings forms. e2e: new SAO pages redirect to sign-in, the CSV needs a session, Report a Problem from
+  sign-in; the live report test (and the 5-an-hour refusal) skips until Supabase is configured.
+
+## Next: Phase 10 — Results, Instructor detail, PDF reports

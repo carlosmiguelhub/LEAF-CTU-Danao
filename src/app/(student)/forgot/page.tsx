@@ -27,7 +27,7 @@ export default async function ForgotPage({
   const ready = isStudentSignInConfigured();
   const method: SignInMethod = ready ? await signInMethod() : "birthdate";
   return (
-    <AuthPage>
+    <AuthPage from="/forgot">
       <AuthHeader
         icon="lock_reset"
         step="Step 1 of 2"

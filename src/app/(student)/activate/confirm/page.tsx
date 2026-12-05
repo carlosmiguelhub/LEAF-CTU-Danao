@@ -34,7 +34,7 @@ export default async function ConfirmPage({
   const mismatch = hint && sections.length > 0 && !sections.some((s) => s.toUpperCase().startsWith(hint.toUpperCase()));
 
   return (
-    <AuthPage>
+    <AuthPage from="/activate">
       <AuthHeader
         icon="person"
         step="Step 2 of 2"

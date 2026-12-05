@@ -26,7 +26,7 @@ export default async function ActivatePage({
   const ready = isStudentSignInConfigured();
   const method: SignInMethod = ready ? await signInMethod() : "birthdate";
   return (
-    <AuthPage>
+    <AuthPage from="/activate">
       <AuthHeader
         icon="shield"
         step="Step 1 of 2"

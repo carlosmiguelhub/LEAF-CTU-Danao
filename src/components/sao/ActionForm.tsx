@@ -8,7 +8,13 @@ import { Notice } from "./Notice";
 import { Select } from "./Select";
 
 /** What a record action returns when it doesn't redirect: a form-level message and/or one error per field. */
-export type ActionState = { error?: string; fields?: Record<string, string>; ok?: string };
+export type ActionState = {
+  error?: string;
+  fields?: Record<string, string>;
+  ok?: string;
+  /** Shown once under the ok message in a copyable mono box (a temporary password). Never stored. */
+  secret?: string;
+};
 
 export type FormAction = (prev: ActionState, form: FormData) => Promise<ActionState>;
 
@@ -40,6 +46,11 @@ export function ActionForm({
       <form onSubmit={submit} className={className ?? "flex flex-col gap-4"} noValidate>
         {state.error && <Notice tone="danger">{state.error}</Notice>}
         {state.ok && <Notice tone="info">{state.ok}</Notice>}
+        {state.secret && (
+          <output className="rounded border border-line bg-surface-2 px-4 py-3 font-mono text-mono-lg tracking-wide text-ink select-all">
+            {state.secret}
+          </output>
+        )}
         {children}
       </form>
     </Ctx.Provider>

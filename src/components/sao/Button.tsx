@@ -22,7 +22,14 @@ type Common = {
 
 /** SAO button (button-primary / button-with-icon). Icon-only when there are no children: pass aria-label. */
 export function Button(
-  props: Common & ({ href: string } | (React.ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })),
+  props: Common &
+    (
+      | {
+          href: string;
+          /** A file download (CSV, PDF): a plain link, not a client-side navigation. */ download?: boolean;
+        }
+      | (React.ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
+    ),
 ) {
   const { variant = "primary", icon, size = "md", className, children, ...rest } = props;
   const cls = cx(
@@ -39,6 +46,12 @@ export function Button(
       {children}
     </>
   );
+  if ("href" in rest && rest.href !== undefined && "download" in rest && rest.download)
+    return (
+      <a href={rest.href} download className={cls}>
+        {inner}
+      </a>
+    );
   if ("href" in rest && rest.href !== undefined)
     return (
       <Link href={rest.href} className={cls}>

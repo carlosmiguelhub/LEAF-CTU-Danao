@@ -24,7 +24,7 @@ Only the service role (server code) reads or writes.
 | settings | key, value (jsonb) | `student_sign_in_method` = "birthdate" or "last_name" |
 | audit_log | actor, action, target, detail, ip, at | Append-only log of every SAO write |
 | login_attempts | key, failures, first_failed_at, locked_until | Lockouts. SAO keys: `admin:<email>:<ip>` (5), `admin-ip:<ip>` (20), `totp:<user>` (5). Student keys: `student:<Student ID>:<ip>` (5), `student-ip:<ip>` (300, or 100 without Turnstile) |
-| problem_reports | student_id, typed_student_id, page, message, ip_key, solved_at, solved_by | Report a problem inbox |
+| problem_reports | student_id, typed_student_id, page, message, category, ip_key (HMAC of the IP), solved_at, solved_by | Report a problem inbox |
 | import_batches | semester_id, kind, file_name, uploaded_by, status, report, published_at | Import history; `report` holds the created/updated/skipped counts |
 | questionnaire_items | item_no (1-30), part (1-3), part_title, text | The 30 SAST statements |
 | evaluation_periods | semester_id, status (draft/open/closed/cancelled), opens_at, closes_at, opened_at, closed_at | One per semester |
@@ -60,6 +60,13 @@ Only the service role (server code) reads or writes.
 | `student_set_not_mine(student, class, bool)` | Mark / restore "not my class" |
 | `student_my_forms(student)` | My forms: the open period's classes with status and answered count. No scores |
 | `student_form_state(student, class)` | One open form: status, own draft answers and comment (none once submitted), class details |
+| `submit_problem_report(student, typed, page, message, category, ip_key)` | Report a problem; refuses a 6th in an hour per device or student |
+| `set_problem_report_solved(report, solved, actor)` | Mark solved / open again (logged) |
+| `period_progress_rows(period)` | Per student per section: forms due, submitted, started, not mine, activated. No scores |
+| `period_instructor_progress(period)` | Per instructor: classes, forms due, submitted, not mine |
+| `period_instructor_sums(period)` | Per instructor per part: counted forms, score sum, answers (means are computed in src/modules/sast) |
+| `set_setting(key, value, actor)` | Change a setting (logged); checks the sign-in method value |
+| `remove_admin(target, actor)` | Remove another SAO; refused for yourself or below 2 accounts (logged) |
 | `claim_student`, `reset_student_password`, `bump_student_session`, `unclaim_student` | Student account lifecycle |
 | `ensure_section(semester, program, year, block, shift)` | The section's id, created if missing |
 | `import_instructors`, `import_subjects` (semester, file, actor, rows, skipped) | Upsert by id or natural key; returns created/updated/skipped |

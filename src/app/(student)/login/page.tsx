@@ -22,6 +22,7 @@ export default async function LoginPage({
   const ready = isStudentSignInConfigured();
   return (
     <AuthPage
+      from="/login"
       footer={
         <>
           Cebu Technological University · Danao Campus ·{" "}

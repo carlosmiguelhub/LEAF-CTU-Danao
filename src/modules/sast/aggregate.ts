@@ -103,3 +103,29 @@ export function collegeReport(instructors: readonly InstructorForms[]): ReportRo
     .sort((a, b) => a.name.localeCompare(b.name, "en"))
     .map((row, i) => ({ no: i + 1, ...row }));
 }
+
+/** One part's totals over an instructor's counted forms, as period_instructor_sums returns them. */
+export type PartTotals = { part: 1 | 2 | 3; forms: number; sum: number; answers: number };
+
+/**
+ * A result from part totals the database added up, for screens that only need the means (dashboard, results
+ * table) and shouldn't fetch every answer. Same rounding as from the forms: a part mean is sum ÷ answers.
+ * Every part must be present with the same number of forms, as complete submitted forms guarantee.
+ */
+export function resultFromTotals(totals: readonly PartTotals[]): Result {
+  const byPart = PARTS.map((p) => totals.find((t) => t.part === p.no));
+  if (byPart.some((t) => !t)) throw new Error("every part needs its totals");
+  const forms = byPart[0]!.forms;
+  for (const t of byPart) {
+    if (t!.forms !== forms || t!.answers !== forms * PARTS[t!.part - 1]!.items.length) {
+      throw new Error(`part ${t!.part}: totals don't match ${forms} complete forms`);
+    }
+  }
+  if (forms === 0) throw new Error("no counted forms");
+  const parts = PARTS.map((p, i) => {
+    const mean = partMean({ sum: byPart[i]!.sum, answers: byPart[i]!.answers });
+    return { part: p.no, roman: p.roman, title: p.title, mean, vd: verbal(mean) };
+  });
+  const mean = overallMean(parts.map((p) => p.mean));
+  return { forms, parts, overall: { mean, vd: verbal(mean) }, flagged: isFlagged(mean) };
+}
