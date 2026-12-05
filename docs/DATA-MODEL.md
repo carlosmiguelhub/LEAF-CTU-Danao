@@ -23,7 +23,7 @@ Only the service role (server code) reads or writes.
 | admins | user_id (auth.users), display_name, email, title, must_choose_password | SAO accounts. `title` is a label only |
 | settings | key, value (jsonb) | `student_sign_in_method` = "birthdate" or "last_name" |
 | audit_log | actor, action, target, detail, ip, at | Append-only log of every SAO write |
-| login_attempts | key, failures, first_failed_at, locked_until | Lockouts for students and SAO |
+| login_attempts | key, failures, first_failed_at, locked_until | Lockouts. SAO keys: `admin:<email>:<ip>` (5), `admin-ip:<ip>` (20), `totp:<user>` (5); student keys in Phase 6 |
 | problem_reports | student_id, typed_student_id, page, message, ip_key, solved_at, solved_by | Report a problem inbox |
 | import_batches | semester_id, kind, file_name, status, report | Import review before publish |
 | questionnaire_items | item_no (1-30), part (1-3), part_title, text | The 30 SAST statements |
@@ -60,6 +60,10 @@ Only the service role (server code) reads or writes.
 | `student_set_not_mine(student, class, bool)` | Mark / restore "not my class" |
 | `claim_student`, `reset_student_password`, `bump_student_session`, `unclaim_student` | Student account lifecycle |
 | `audit(actor, action, target, detail)` | Append to the audit log |
+| `throttle_locked(keys)` | The running lock among these `login_attempts` keys, or null |
+| `throttle_fail(key, max, window, lock)` | Count a failure; locks the key on the `max`th within the window (15 / 15 min) |
+| `throttle_clear(key)` | Forget a key after a right answer (per-IP keys only expire) |
+| `throttle_prune()` | Delete rows with nothing left to remember |
 
 ## Triggers
 

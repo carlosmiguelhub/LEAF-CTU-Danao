@@ -1,0 +1,117 @@
+import { existsSync } from "node:fs";
+import { type Page, expect, test } from "@playwright/test";
+import { type SupabaseClient, createClient } from "@supabase/supabase-js";
+import { readAuthConfig } from "../../src/lib/auth/config";
+import { readDbConfig } from "../../src/lib/db/config";
+import { base32Decode, msToNextStep, totp } from "./support/totp";
+
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+const db = readDbConfig();
+const live = readAuthConfig() !== null && db !== null;
+
+test.skip(({ isMobile }) => isMobile, "the SAO site is desktop only");
+
+test("an SAO page without a session goes to the sign-in page", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await expect(page.getByRole("heading", { name: "LEAF SAO Sign In" })).toBeVisible();
+});
+
+test.describe("with Supabase still a placeholder", () => {
+  test.skip(live, "Supabase is configured");
+
+  test("the sign-in page says so and can't be submitted", async ({ page }, info) => {
+    await page.goto("/admin/login");
+    await expect(page.getByText(/Supabase is not configured/)).toBeVisible();
+    await expect(page.getByLabel("SAO email address")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled();
+    await page.screenshot({ path: `test-results/admin-login-${info.project.name}.png`, fullPage: true });
+  });
+});
+
+test.describe("with a real Supabase", () => {
+  test.skip(!live, "needs a Supabase project or `pnpm supabase start` (see CLAUDE.md)");
+
+  let service: SupabaseClient;
+  const made: string[] = [];
+  const stamp = Date.now();
+
+  test.beforeAll(() => {
+    service = createClient(db!.url, db!.serviceRoleKey, { auth: { persistSession: false } });
+  });
+  test.afterAll(async () => {
+    for (const id of made) await service.auth.admin.deleteUser(id);
+  });
+
+  async function makeUser(email: string, password: string, admin: boolean) {
+    const { data, error } = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    if (error) throw error;
+    made.push(data.user.id);
+    if (admin) {
+      const { error: e } = await service
+        .from("admins")
+        .insert({ user_id: data.user.id, email, display_name: "Test Admin", must_choose_password: true });
+      if (e) throw e;
+    }
+    return data.user.id;
+  }
+
+  async function signIn(page: Page, email: string, password: string) {
+    await page.goto("/admin/login");
+    await page.getByLabel("SAO email address").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+  }
+
+  test("first sign-in: temporary password, authenticator, own password, dashboard; then sign in again", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const email = `e2e-admin-${stamp}@example.com`;
+    await makeUser(email, "Temp-password-1234", true);
+
+    await signIn(page, email, "Temp-password-1234");
+    await expect(page).toHaveURL(/\/admin\/setup-2fa$/);
+    const key = base32Decode((await page.locator("code").textContent()) ?? "");
+    await page.getByLabel("Authenticator code").fill(totp(key));
+    await page.getByRole("button", { name: "Verify and activate" }).click();
+
+    await expect(page).toHaveURL(/\/admin\/new-password$/);
+    await page.getByLabel("New password").fill("my own long passphrase");
+    await page.getByLabel("Type it again").fill("my own long passphrase");
+    await page.getByRole("button", { name: "Save and continue" }).click();
+
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/admin\/login$/);
+
+    // A later sign-in asks for a fresh code (wait for the next 30-second step so it isn't the same one).
+    await page.waitForTimeout(msToNextStep() + 1_000);
+    await signIn(page, email, "my own long passphrase");
+    await expect(page).toHaveURL(/\/admin\/verify$/);
+    await page.getByLabel("Authenticator code").fill(totp(key));
+    await page.getByRole("button", { name: "Verify and sign in" }).click();
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  });
+
+  test("a Supabase user who is not in the admins table is refused", async ({ page }) => {
+    const email = `e2e-stranger-${stamp}@example.com`;
+    await makeUser(email, "Stranger-password-1234", false);
+    await signIn(page, email, "Stranger-password-1234");
+    await expect(page.getByText("This account can't sign in to the SAO site.")).toBeVisible();
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin\/login/);
+  });
+
+  test("wrong passwords lock the email for 15 minutes after 5 tries", async ({ page }) => {
+    const email = `e2e-locked-${stamp}@example.com`;
+    await makeUser(email, "Right-password-1234", true);
+    for (let i = 0; i < 5; i++) await signIn(page, email, `wrong-${i}`);
+    await expect(page.getByText(/Too many tries/)).toBeVisible();
+    await signIn(page, email, "Right-password-1234");
+    await expect(page.getByText(/Too many tries/)).toBeVisible();
+  });
+});

@@ -33,6 +33,39 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   (4.84 / 4.30 / 3.33 → 4.16 VS), multi-class pooling, and a check that the migration's 30 items match
   `instrument.ts` word for word.
 
-## Next: Phase 3 — SAO sign-in, 2FA and admin shell
-Needs a Supabase project (or `pnpm supabase start` with Docker Desktop running) to sign in for real.
-Without it, the UI and requireAdmin() can be built and unit-tested; the Playwright TOTP test waits for Supabase.
+## Phase 3: SAO sign-in, 2FA and admin shell — built 2026-12-05 (live sign-in test waits for Supabase)
+- **Sign-in steps** in `src/app/admin/(signin)/`: login, then setup-2fa (first time) or verify (every
+  time), then new-password (12+ characters, while `must_choose_password`). Server actions are in `actions.ts`,
+  with Zod on every input.
+- **`requireAdmin()`** in `src/lib/auth/admin.ts` checks: a Supabase session (getUser), a row in `admins`,
+  aal2, a password the admin chose, and activity in the last 30 minutes.
+  - The order of checks is the pure `nextStep()` in `steps.ts`.
+  - `requireStep()` guards the sign-in pages.
+  - Every admin route runs per request (`connection()`) and is never prerendered.
+- **Proxy** (`src/proxy.ts`) refreshes the session and enforces the 30-minute idle timeout with a signed cookie.
+- **Lockouts:** migration `20261205000005_throttle.sql` (atomic `throttle_*` functions) and
+  `src/lib/auth/limits.ts`. Limits are 5 tries per email + IP, 20 per IP, and 5 wrong codes per account, each
+  locking for 15 minutes.
+- **Audit:** `src/lib/audit.ts` logs sign-in, refused sign-in, 2FA set up, password chosen and sign-out.
+- **Shell** in `src/app/admin/(app)/`: sidebar with the active-period pill, TopBar with the SAO's name and a
+  sign-out button, and an empty Dashboard with "Getting started" steps.
+- **Account scripts:** `pnpm admin:create` and `pnpm admin:reset` set temporary passwords. Both refuse to run
+  while Supabase is a placeholder.
+- **Fixed on the way:** icon sizes were ignored everywhere (DECISIONS 16), and the SAO half of the dev kit
+  collapsed on phones.
+- **Tests:**
+  - 27 new unit tests: steps, idle cookie, limits, input rules, period label and the TOTP helper.
+  - 7 lockout tests on PGlite.
+  - Playwright: no session goes to the sign-in page, and the placeholder notice shows.
+  - The full TOTP flow, non-admin refusal and lockout tests are in `tests/e2e/admin-auth.spec.ts`. They skip
+    until Supabase is configured.
+
+### To finish Phase 3 once Supabase exists
+1. Run `pnpm supabase start` (with Docker Desktop running) or create a hosted project. Put the URL, anon key,
+   service key and a 32+ character `ADMIN_SESSION_SECRET` in `.env.local`.
+2. Turn on TOTP MFA and turn off sign-ups. For a hosted project, that's in the Auth settings; for a local one,
+   in `supabase/config.jsonc`.
+3. Run `pnpm supabase db reset`, `pnpm db:types`, then `pnpm test:e2e`. The three skipped SAO tests must pass.
+4. Run `pnpm admin:create --email ... --name "..."` for the first real SAO.
+
+## Next: Phase 4 — Imports and Records

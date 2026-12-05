@@ -12,7 +12,7 @@ type Props = {
 export function Icon({ name, filled, className, label }: Props) {
   return (
     <span
-      className={`material-symbols-outlined ${className ?? ""}`}
+      className={`leaf-icon ${className ?? ""}`}
       data-filled={filled ? "true" : undefined}
       aria-hidden={label ? undefined : true}
       aria-label={label}

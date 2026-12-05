@@ -3,25 +3,29 @@
 @import "../styles/student.css";
 @import "../styles/sao.css";
 
-/* Material Symbols (font loaded in the root layout, subset to ICON_NAMES). */
-.material-symbols-outlined {
-  font-family: "Material Symbols Outlined";
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
-  -webkit-font-smoothing: antialiased;
-  font-variation-settings: "FILL" 0;
-}
-.material-symbols-outlined[data-filled="true"] {
-  font-variation-settings: "FILL" 1;
+/* Material Symbols (font loaded in the root layout, subset to ICON_NAMES).
+   Our own class, not .material-symbols-outlined: Google's stylesheet styles that one outside any layer
+   (font-size: 24px), which would beat text-[18px] on an <Icon>. In the base layer so utilities win. */
+@layer base {
+  .leaf-icon {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: "FILL" 0;
+  }
+  .leaf-icon[data-filled="true"] {
+    font-variation-settings: "FILL" 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

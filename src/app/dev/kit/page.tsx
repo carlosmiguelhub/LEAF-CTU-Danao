@@ -8,8 +8,11 @@ import { StatusChip } from "@/components/student/StatusChip";
 import { TextField } from "@/components/student/TextField";
 import { Badge, VdBadge } from "@/components/sao/Badge";
 import { Button } from "@/components/sao/Button";
+import { CodeInput } from "@/components/sao/CodeInput";
 import { DataTable } from "@/components/sao/DataTable";
 import { Input } from "@/components/sao/Input";
+import { Notice } from "@/components/sao/Notice";
+import { PasswordInput } from "@/components/sao/PasswordInput";
 import { Sidebar } from "@/components/sao/Sidebar";
 import { StatCard } from "@/components/sao/StatCard";
 import { TopBar } from "@/components/sao/TopBar";
@@ -103,8 +106,9 @@ export default function KitPage() {
       </section>
 
       {/* ---------- SAO (Slate) ---------- */}
-      <section className="theme-sao bg-background font-body text-ink">
-        <div className="flex border-t border-line">
+      {/* A desktop design: on a phone it scrolls sideways rather than squeezing to nothing. */}
+      <section className="theme-sao overflow-x-auto bg-background font-body text-ink">
+        <div className="flex min-w-[1200px] border-t border-line">
           <div className="[&>aside]:static [&>aside]:h-auto">
             <Sidebar current="/admin/results" period={{ label: "First Semester, SY 2026-2027", status: "open" }} />
           </div>
@@ -112,7 +116,7 @@ export default function KitPage() {
             <TopBar
               title="SAO kit · Slate"
               subtitle="Every SAO component on its own theme"
-              admin={{ name: "Sample Admin" }}
+              admin={{ name: "Sample Admin", title: "SAST Focal Person" }}
               actions={<Button variant="secondary" icon="notifications" aria-label="Notifications" />}
             />
             <main className="flex max-w-[1200px] flex-col gap-6 p-8">
@@ -172,6 +176,13 @@ export default function KitPage() {
                 <Input label="Student ID" mono placeholder="1234567" />
                 <Input label="Search" icon="search" placeholder="Search instructors" />
                 <Input label="Course code" defaultValue="IT" error="Course code not found." />
+                <PasswordInput label="Password" icon="lock" defaultValue="sample-password" />
+                <CodeInput />
+              </div>
+              <div className="flex max-w-2xl flex-col gap-2">
+                <Notice tone="danger">Too many tries. Try again in 15 minutes.</Notice>
+                <Notice tone="warning">SAO sign-in isn&apos;t available yet: Supabase is not configured.</Notice>
+                <Notice tone="info">You were signed out after 30 minutes without activity.</Notice>
               </div>
               <DataTable
                 caption="Sample consolidated results"

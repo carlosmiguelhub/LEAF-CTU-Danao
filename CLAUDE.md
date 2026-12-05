@@ -13,6 +13,11 @@ docs/PROGRESS.md says which phase is done.
   (signed httpOnly cookie), NOT Supabase Auth.
 - SAO admin: desktop web under /admin. Supabase Auth email + password,
   mandatory TOTP 2FA (aal2), must choose own password on first sign-in.
+  Steps: /admin/login -> /admin/setup-2fa (first time) or /admin/verify
+  -> /admin/new-password. All Supabase Auth calls run in server actions;
+  cookies are httpOnly and scoped to /admin. src/proxy.ts refreshes the
+  session and enforces the 30-minute idle timeout (ADMIN_SESSION_SECRET).
+  Lockouts: throttle_* SQL functions + src/lib/auth/limits.ts.
 - Instructors have no login. They are records that get rated.
 
 ## Stack
@@ -62,6 +67,8 @@ error from src/lib/db/server.ts, never at import time.
   Never hard-code hex colours in components.
 - Icons: Material Symbols via <Icon name="..."/> (src/components/ui/Icon.tsx).
   The font is subset to ICON_NAMES; add a name there before using it.
+  Size an icon with text-[Npx]. Its class is leaf-icon, never
+  .material-symbols-outlined (Google's CSS would override the size).
 - The Stitch HTML is a visual reference: rebuild it as React components,
   do not paste it. Ignore its sample names and numbers.
 - Do not read Design/stitch_ctu_danao_leaf_portal/submitted/code.html in
@@ -69,7 +76,10 @@ error from src/lib/db/server.ts, never at import time.
 
 ## Layout
 src/app/(student)/...   student pages
-src/app/admin/...       SAO pages
+src/app/admin/(signin)  SAO sign-in steps (no shell)
+src/app/admin/(app)     SAO pages behind requireAdmin(), with sidebar;
+                        start each page with <AdminTopBar/>
+src/lib/auth            requireAdmin(), sign-in rules, lockouts, idle cookie
 src/app/dev/kit         component gallery (both themes)
 src/modules/<feature>/  logic per feature (sast, imports, periods, ...)
 src/components/student, src/components/sao, src/components/ui
@@ -77,6 +87,7 @@ src/components/student, src/components/sao, src/components/ui
 ## Commands
 pnpm dev | pnpm test | pnpm test:e2e | pnpm lint | pnpm typecheck
 pnpm supabase start | pnpm supabase db reset | pnpm supabase migration new <name>
+pnpm admin:create --email x --name "Full Name" | pnpm admin:reset --email x
 
 ## Definition of done for any change
 typecheck, lint and unit tests pass; new logic has tests; CLAUDE.md

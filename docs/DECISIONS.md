@@ -18,3 +18,18 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
    runs against a database yet.
 10. **Theming.** Both sides share token names with different values, so tokens are CSS variables scoped by
     `.theme-student` / `.theme-sao` rather than two global `@theme` blocks.
+11. **SAO sign-in is four separate pages:** `/admin/login`, `/admin/setup-2fa`, `/admin/verify` and
+    `/admin/new-password`. The 2FA block on `admin_login` becomes the verify step. The password field on
+    `setup_2fa` moves to its own step 3 of 3, after the authenticator, so a password only ever changes at aal2.
+    The design's six code boxes are one field, so paste and one-time-code autofill work.
+12. **Every Supabase Auth call happens on the server**, in server actions using the anon key and the admin's own
+    session. The browser never loads supabase-js. The auth cookies are httpOnly, limited to `/admin`, and last
+    12 hours at most.
+13. **Idle timeout** uses a separate signed cookie (`leaf-admin-seen`, an HMAC with `ADMIN_SESSION_SECRET`)
+    tied to the Supabase `session_id`. The proxy renews it on each `/admin` request and signs a stale session out.
+14. **SAO "Forgot password?"** tells the admin to ask another SAO to reset it from Settings. There is no email
+    reset link, as in the spec. `scripts/reset-admin.mjs` is the emergency path when no SAO can sign in.
+15. **A Supabase user who isn't in `admins`** is signed straight back out and told the account can't use the
+    SAO site. The attempt counts towards the lockout like a wrong password.
+16. **Icons use their own class**, `leaf-icon`, instead of `.material-symbols-outlined`. Google's stylesheet
+    sets `font-size: 24px` on that class outside any CSS layer, which silently overrode every icon size utility.

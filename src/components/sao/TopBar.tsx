@@ -1,16 +1,20 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 
-/** Page header: title, subtitle, actions, and the signed-in SAO (dashboard/code.html). */
+/** Page header: title, subtitle, actions, the signed-in SAO and a sign-out button (dashboard/code.html). */
 export function TopBar({
   title,
   subtitle,
   actions,
   admin,
+  signOut,
 }: {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
-  admin?: { name: string };
+  admin?: { name: string; title?: string | null };
+  /** Server action that signs the SAO out. */
+  signOut?: () => Promise<void>;
 }) {
   return (
     <header className="flex items-center justify-between gap-4 border-b border-line bg-surface px-8 py-4">
@@ -30,9 +34,21 @@ export function TopBar({
             </span>
             <span className="flex flex-col">
               <span className="font-label text-label-md text-ink">{admin.name}</span>
-              <span className="font-label text-label-sm text-ink-2">SAO Admin</span>
+              <span className="font-label text-label-sm text-ink-2">{admin.title || "SAO Admin"}</span>
             </span>
           </Link>
+        )}
+        {signOut && (
+          <form action={signOut}>
+            <button
+              type="submit"
+              aria-label="Sign out"
+              title="Sign out"
+              className="duration-state-change inline-flex h-9 w-9 items-center justify-center rounded border border-line bg-surface text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+            >
+              <Icon name="logout" className="text-[20px]" />
+            </button>
+          </form>
         )}
       </div>
     </header>
