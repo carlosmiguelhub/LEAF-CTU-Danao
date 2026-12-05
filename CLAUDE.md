@@ -29,12 +29,14 @@ Next.js 16 (App Router, server actions) + TypeScript strict, Supabase Postgres,
 Tailwind 4, Zod 4, SheetJS (imports), @react-pdf/renderer (reports),
 Serwist (PWA), Vitest (unit), Playwright (e2e). Package manager: pnpm.
 
-## Supabase status: PLACEHOLDER
-No Supabase project is connected yet. .env.local holds placeholder values
-(copy of .env.example). Migrations are written in supabase/migrations/ but
-have not been applied. Code must build and unit tests must pass without a
-database; anything that needs the DB fails with a clear "not configured"
-error from src/lib/db/server.ts, never at import time.
+## Supabase status: TEST PROJECT LINKED
+Project "LEAF-Ctu Danao" (ref pxwrdgzdkgrqjifrztek, Singapore) is linked;
+all migrations are applied (pnpm supabase db push --remote). Use it with
+made-up data only. Keys live in .env.local (never commit it). CI still
+uses its own local Supabase. Code must still build and unit tests must
+pass without a database; anything that needs the DB fails with a clear
+"not configured" error from src/lib/db/server.ts, never at import time.
+pnpm db:types regenerates src/lib/db/database.types.ts from the project.
 
 ## Hard rules
 - The browser never talks to the database. All reads/writes go through

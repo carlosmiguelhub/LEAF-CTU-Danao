@@ -225,6 +225,12 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - `.claude/settings.json` + `.claude/hooks/typecheck.mjs`: after Claude edits a .ts/.tsx file, `pnpm
   typecheck` runs (about 5 s); type errors go straight back to Claude, a clean run is silent.
 
+## Supabase test project connected — 2026-12-06
+- "LEAF-Ctu Danao" (Singapore, Postgres 17) linked; all 11 migrations applied cleanly with
+  `supabase db push --remote`. `pnpm db:types` now reads the hosted project.
+- Checked live: the publishable key gets "permission denied" on every table and function.
+- Still to do: the secret key in `.env.local`, then the first SAO account and the live e2e run.
+
 ## All 10 phases built. Waiting on Supabase
 - Create the project, put its keys in `.env.local`, `pnpm supabase db reset`, `pnpm db:types`.
 - Create the first two SAO accounts (`pnpm admin:create`), then run the live e2e tests (they skip until then).
