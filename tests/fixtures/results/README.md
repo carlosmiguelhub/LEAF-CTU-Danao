@@ -42,3 +42,6 @@ Part mean = part sum / (forms x 10), half up. Overall = average of the three sho
 
 Each item's four scores (s1, s2, s5, s6) added and divided by 4. Response rate: 4 counted forms out of 8 students
 due (s3's form was voided, s4 never submitted, s7 and s8 never started) = 50.0%.
+
+Each of BAUTISTA's classes has only 2 counted forms, under the minimum of 3 for showing a class's means
+(docs/DECISIONS.md 70), so the per-class rows say "hidden"; the 4 pooled forms show item means and comments.

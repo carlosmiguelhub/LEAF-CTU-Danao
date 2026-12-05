@@ -84,6 +84,33 @@ describe("schema", () => {
     await db.exec(`reset role`);
   });
 
+  it("gives the browser roles no privilege on any table, view, sequence or function, including new ones", async () => {
+    for (const role of ["anon", "authenticated"]) {
+      const leaks = (
+        await db.query<{ what: string }>(
+          `select 'table ' || c.relname as what from pg_class c join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = 'public'
+              and case when c.relkind in ('r', 'v', 'm', 'p')
+                  then has_table_privilege($1, c.oid, 'select, insert, update, delete, truncate, references, trigger')
+                  else false end
+           union all
+           select 'sequence ' || c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = 'public'
+              and case when c.relkind = 'S' then has_sequence_privilege($1, c.oid, 'usage, select, update') else false end
+           union all
+           select 'function ' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and has_function_privilege($1, p.oid, 'execute')`,
+          [role],
+        )
+      ).rows.map((r) => r.what);
+      expect(leaks, role).toEqual([]);
+    }
+    // And the server role can call what the app uses.
+    expect(
+      await one(db, `select has_function_privilege('service_role', 'period_instructor_comments(int, int)', 'execute')`),
+    ).toBe(true);
+  });
+
   it("generates section codes and requires 7-digit student IDs", async () => {
     const w = await world(db);
     expect(await one(db, `select code from sections where id = $1`, [w.section])).toBe("BSIT 3A Day");

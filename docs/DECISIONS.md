@@ -159,8 +159,8 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
 64. **Response rate** = forms submitted ÷ students due over the instructor's classes ("not my class" left out),
     shown with both counts. Respondents = counted forms (submitted, not voided).
 65. **Comments are shown as text only, in a fresh random order each time**, with no class or section beside
-    them (the design shows a section label; in a small class that could point to the writer). Item means show
-    for every instructor with forms: there is no minimum number of respondents (none in the spec).
+    them (the design shows a section label; in a small class that could point to the writer). See 70 for the
+    minimum number of forms.
 66. **Provisional view:** while a period is open, Results and instructor pages carry a "Provisional" notice and
     no PDF button; the PDF routes refuse (409). The CSV export still works, with "Provisional" on every row and
     in the file name. Reports lists closed periods only.
@@ -177,3 +177,10 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
 69. **No college mean.** The Reports design shows a "College Mean"; the spec defines no such figure, so Reports
     shows instructors listed, forms counted and flagged instead. "vs previous semester" changes in the instructor
     design are left out too, until there is a previous period to compare with.
+70. **At least 3 counted forms before details show** (`MIN_FORMS_FOR_DETAIL`, found in the pre-pilot audit).
+    With one form, an instructor's item means are that student's answers and the comment is theirs, and
+    Records shows who submitted the class: the SAO could see which student gave which answer (CLAUDE.md hard
+    rule). So with 1 or 2 forms the instructor page and PDF hold back item means and comments, and a class
+    with 1 or 2 forms shows no means in the per-class table (its forms still count in the instructor's result).
+    The consolidated report still lists every instructor with forms, as the spec requires: with 1 or 2 forms
+    those part means are close to one student's ratings, but per part, not per answer. The SAO may raise the 3.

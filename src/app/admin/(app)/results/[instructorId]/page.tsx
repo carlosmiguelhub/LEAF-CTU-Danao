@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { requireAdmin } from "@/lib/auth/admin";
 import { showPercent } from "@/modules/progress/summary";
 import { countedPeriods, pickPeriod } from "@/modules/progress/server";
-import type { ClassRow } from "@/modules/results/detail";
+import { type ClassRow, MIN_FORMS_FOR_DETAIL } from "@/modules/results/detail";
 import { getInstructorDetail } from "@/modules/results/server";
 import { PARTS, type VdCode } from "@/modules/sast/instrument";
 import { isFlagged, showMean, vdLabel } from "@/modules/sast/scoring";
@@ -47,7 +47,7 @@ export default async function InstructorPage({
   const detail = await getInstructorDetail(period.id, id);
   if (!detail) notFound();
 
-  const { person, result, classes, items, rate, comments } = detail;
+  const { person, result, classes, items, rate, comments, detailHidden } = detail;
   const provisional = period.status === "open";
   const back = `/admin/results?period=${period.id}`;
 
@@ -152,6 +152,13 @@ export default async function InstructorPage({
           />
         </section>
 
+        {detailHidden && (
+          <Notice tone="info">
+            Item averages and comments show once at least {MIN_FORMS_FOR_DETAIL} forms are counted, so no student can be
+            picked out from their answers.
+          </Notice>
+        )}
+
         {items.length > 0 && (
           <section className="overflow-hidden rounded-lg border border-line bg-surface">
             <header className="flex items-center gap-2 border-b border-line px-6 py-4">
@@ -193,7 +200,7 @@ export default async function InstructorPage({
           </section>
         )}
 
-        {result && (
+        {result && !detailHidden && (
           <section className="overflow-hidden rounded-lg border border-line bg-surface">
             <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-6 py-4">
               <div className="flex items-center gap-2">
@@ -249,7 +256,7 @@ const classColumns: Column<ClassRow>[] = [
     ),
   },
   { key: "section", header: "Section", cell: (c) => c.section },
-  { key: "forms", header: "Forms / due", numeric: true, cell: (c) => `${c.submitted} / ${c.due}` },
+  { key: "forms", header: "Forms / due", numeric: true, cell: (c) => `${c.forms} / ${c.due}` },
   mean(0, "Management"),
   mean(1, "Performance"),
   mean(2, "Personality"),
@@ -264,7 +271,9 @@ const classColumns: Column<ClassRow>[] = [
           <VdBadge vd={c.result.overall.vd} />
         </span>
       ) : (
-        <span className="text-ink-2">No forms</span>
+        <span className="font-body text-body-sm text-ink-2">
+          {c.hidden ? `Under ${MIN_FORMS_FOR_DETAIL} forms: hidden` : "No forms"}
+        </span>
       ),
   },
 ];

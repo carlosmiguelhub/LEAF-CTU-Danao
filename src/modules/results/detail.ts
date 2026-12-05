@@ -24,18 +24,34 @@ export type ClassInfo = {
 
 export type ClassSum = PartTotals & { classId: number };
 
-export type ClassRow = ClassInfo & { result: Result | null };
+/**
+ * Fewer counted forms than this and the detail is hidden: item means, comments, a class's means. With one form,
+ * item means are that student's answers, and Records shows who submitted the class (docs/DECISIONS.md 70).
+ */
+export const MIN_FORMS_FOR_DETAIL = 3;
+
+export type ClassRow = ClassInfo & {
+  /** Counted forms (submitted, not voided). */
+  forms: number;
+  /** Null with no forms, or when hidden. */
+  result: Result | null;
+  /** 1 or 2 forms: means not shown, so no student can be picked out. */
+  hidden: boolean;
+};
 
 export type InstructorDetail = {
   person: ResultPerson;
   /** Null when the instructor has no counted forms. */
   result: Result | null;
   classes: ClassRow[];
+  /** Empty when there are no forms or too few (detailHidden). */
   items: ReturnType<typeof itemMeansFromTotals>;
   /** Submitted ÷ due over all their classes. */
   rate: { submitted: number; due: number };
-  /** Unnamed, in the random order the database gave. */
+  /** Unnamed, in the random order the database gave. Empty when detailHidden. */
   comments: string[];
+  /** Some forms, but fewer than MIN_FORMS_FOR_DETAIL: item means and comments are held back. */
+  detailHidden: boolean;
 };
 
 /** Rows as period_instructor_classes, period_class_sums, period_item_sums and period_instructor_comments give them. */
@@ -93,21 +109,26 @@ export function instructorDetail(input: {
   comments: readonly string[];
 }): InstructorDetail {
   const classes = input.classes
-    .map((c) => {
+    .map((c): ClassRow => {
       const sums = input.classSums.filter((s) => s.classId === c.classId);
-      return { ...c, result: sums.length ? resultFromTotals(sums) : null };
+      const forms = sums[0]?.forms ?? 0;
+      const hidden = forms > 0 && forms < MIN_FORMS_FOR_DETAIL;
+      return { ...c, forms, hidden, result: forms > 0 && !hidden ? resultFromTotals(sums) : null };
     })
     .sort((a, b) => a.courseCode.localeCompare(b.courseCode, "en") || a.section.localeCompare(b.section, "en"));
   const pooled = poolTotals(input.classSums);
+  const result = pooled.length ? resultFromTotals(pooled) : null;
+  const detailHidden = !!result && result.forms < MIN_FORMS_FOR_DETAIL;
   return {
     person: input.person,
-    result: pooled.length ? resultFromTotals(pooled) : null,
+    result,
     classes,
-    items: itemMeansFromTotals(input.itemSums),
+    items: detailHidden ? [] : itemMeansFromTotals(input.itemSums),
     rate: {
       submitted: input.classes.reduce((n, c) => n + c.submitted, 0),
       due: input.classes.reduce((n, c) => n + c.due, 0),
     },
-    comments: [...input.comments],
+    comments: detailHidden ? [] : [...input.comments],
+    detailHidden,
   };
 }

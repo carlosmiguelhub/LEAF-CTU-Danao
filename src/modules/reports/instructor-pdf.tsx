@@ -1,6 +1,6 @@
 import { Document, Page, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { percent } from "@/modules/progress/summary";
-import type { InstructorDetail } from "@/modules/results/detail";
+import { type InstructorDetail, MIN_FORMS_FOR_DETAIL } from "@/modules/results/detail";
 import { PARTS } from "@/modules/sast/instrument";
 import { isFlagged, showMean, vdLabel } from "@/modules/sast/scoring";
 import { LONG_BOND, Letterhead, PDF_COLOURS, SAST_TITLE, TitleBlock, base } from "./pdf-common";
@@ -56,7 +56,7 @@ function Cell({
 }
 
 export function InstructorReport({ detail, semester, generated }: InstructorReportData) {
-  const { person, result, classes, items, rate, comments } = detail;
+  const { person, result, classes, items, rate, comments, detailHidden } = detail;
   const name = pdfText(person.name);
   const footer = `SAST Instructor Report · ${name} · ${semester}`;
   return (
@@ -151,86 +151,99 @@ export function InstructorReport({ detail, semester, generated }: InstructorRepo
                   <Cell w="15%">{pdfText(c.courseCode)}</Cell>
                   <Cell w="21%">{pdfText(c.section)}</Cell>
                   <Cell w="12%" num>
-                    {c.submitted} / {c.due}
+                    {c.forms} / {c.due}
                   </Cell>
-                  {c.result
-                    ? [...c.result.parts, c.result.overall].map((p, i) => (
-                        <Cell key={i} w="13%" num bold={i === 3}>
-                          {showMean(p.mean)} {p.vd}
-                        </Cell>
-                      ))
-                    : [0, 1, 2, 3].map((i) => (
-                        <Cell key={i} w="13%" num>
-                          —
-                        </Cell>
-                      ))}
+                  {c.result ? (
+                    [...c.result.parts, c.result.overall].map((p, i) => (
+                      <Cell key={i} w="13%" num bold={i === 3}>
+                        {showMean(p.mean)} {p.vd}
+                      </Cell>
+                    ))
+                  ) : (
+                    <Cell w="52%">{c.hidden ? `Under ${MIN_FORMS_FOR_DETAIL} forms: means hidden` : "No forms"}</Cell>
+                  )}
                 </View>
               ))}
             </View>
+            {classes.some((c) => c.hidden) && (
+              <Text style={{ fontSize: 7.5, color: PDF_COLOURS.muted, marginTop: 3 }}>
+                A class with fewer than {MIN_FORMS_FOR_DETAIL} forms shows no means, so no student can be picked out.
+                Its forms still count in the result above.
+              </Text>
+            )}
 
-            <Text style={s.h2}>Item means</Text>
-            <View style={s.table}>
-              <Head>
-                <Cell head w="6%" num>
-                  No.
-                </Cell>
-                <Cell head w="72%">
-                  The Instructor / Professor...
-                </Cell>
-                <Cell head w="12%" num>
-                  Mean
-                </Cell>
-                <Cell head w="10%" num>
-                  VD
-                </Cell>
-              </Head>
-              {PARTS.map((part) => (
-                <View key={part.no}>
-                  <View style={[s.tr, { backgroundColor: PDF_COLOURS.head }]} wrap={false}>
-                    <Cell w="100%" bold>
-                      {part.roman}. {part.title}
+            {detailHidden ? (
+              <Text style={{ marginTop: 12 }}>
+                Item means and comments are left out: fewer than {MIN_FORMS_FOR_DETAIL} forms are counted, so a student
+                could be picked out from them.
+              </Text>
+            ) : (
+              <>
+                <Text style={s.h2}>Item means</Text>
+                <View style={s.table}>
+                  <Head>
+                    <Cell head w="6%" num>
+                      No.
                     </Cell>
-                  </View>
-                  {items
-                    .filter((it) => it.part === part.no)
-                    .map((it) => (
-                      <View
-                        key={it.no}
-                        style={[s.tr, isFlagged(it.mean) ? { backgroundColor: PDF_COLOURS.flag } : {}]}
-                        wrap={false}
-                      >
-                        <Cell w="6%" num>
-                          {it.no}
-                        </Cell>
-                        <Cell w="72%">{pdfText(it.text)}</Cell>
-                        <Cell w="12%" num>
-                          {showMean(it.mean)}
-                        </Cell>
-                        <Cell w="10%" num>
-                          {it.vd}
+                    <Cell head w="72%">
+                      The Instructor / Professor...
+                    </Cell>
+                    <Cell head w="12%" num>
+                      Mean
+                    </Cell>
+                    <Cell head w="10%" num>
+                      VD
+                    </Cell>
+                  </Head>
+                  {PARTS.map((part) => (
+                    <View key={part.no}>
+                      <View style={[s.tr, { backgroundColor: PDF_COLOURS.head }]} wrap={false}>
+                        <Cell w="100%" bold>
+                          {part.roman}. {part.title}
                         </Cell>
                       </View>
-                    ))}
+                      {items
+                        .filter((it) => it.part === part.no)
+                        .map((it) => (
+                          <View
+                            key={it.no}
+                            style={[s.tr, isFlagged(it.mean) ? { backgroundColor: PDF_COLOURS.flag } : {}]}
+                            wrap={false}
+                          >
+                            <Cell w="6%" num>
+                              {it.no}
+                            </Cell>
+                            <Cell w="72%">{pdfText(it.text)}</Cell>
+                            <Cell w="12%" num>
+                              {showMean(it.mean)}
+                            </Cell>
+                            <Cell w="10%" num>
+                              {it.vd}
+                            </Cell>
+                          </View>
+                        ))}
+                    </View>
+                  ))}
                 </View>
-              ))}
-            </View>
 
-            <Text style={s.h2}>Comments and suggestions ({comments.length})</Text>
-            <Text style={{ fontSize: 7.5, color: PDF_COLOURS.muted, marginBottom: 4 }}>
-              Written by students, shown without names and in random order.
-            </Text>
-            {comments.length === 0 ? (
-              <Text>No comments.</Text>
-            ) : (
-              comments.map((c, i) => (
-                <View
-                  key={i}
-                  style={{ borderBottomWidth: 0.5, borderColor: PDF_COLOURS.rule, paddingVertical: 4 }}
-                  wrap={false}
-                >
-                  <Text>{pdfText(c)}</Text>
-                </View>
-              ))
+                <Text style={s.h2}>Comments and suggestions ({comments.length})</Text>
+                <Text style={{ fontSize: 7.5, color: PDF_COLOURS.muted, marginBottom: 4 }}>
+                  Written by students, shown without names and in random order.
+                </Text>
+                {comments.length === 0 ? (
+                  <Text>No comments.</Text>
+                ) : (
+                  comments.map((c, i) => (
+                    <View
+                      key={i}
+                      style={{ borderBottomWidth: 0.5, borderColor: PDF_COLOURS.rule, paddingVertical: 4 }}
+                      wrap={false}
+                    >
+                      <Text>{pdfText(c)}</Text>
+                    </View>
+                  ))
+                )}
+              </>
             )}
           </>
         )}

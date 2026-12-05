@@ -204,6 +204,20 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   after close). PDF page plan checked on rendered PDFs (56 / 66 rows, signature kept with the last rows).
   e2e: new pages and downloads redirect to sign-in; the sample PDFs render in Next. 271 unit + DB tests in all.
 
+## Hardening audit (build guide, before the pilot) — 2026-12-06
+- Every server action and route checked: admin ones call requireAdmin(), student ones requireStudent() or
+  currentStudent() (the rating queue returns "signed out" instead of redirecting), sign-in steps require the
+  step before; input through Zod (or a positive-integer id). No client file imports the database client.
+- RLS and grants: the PGlite stub now grants the browser roles everything by default, as Supabase does; a test
+  proves the migrations take it all back (every table, view, sequence and function, including later ones).
+- Students never get a score: nothing student-side reads total_score or means; a submitted form returns no
+  answers. The SAO never sees one student's answers: Records shows form status only.
+- **Fixed:** with 1 or 2 counted forms, item means and comments could be tied to a student via Records. Now
+  hidden under 3 forms (docs/DECISIONS.md 70), with tests.
+- Checked, no change needed: Turnstile verified on the server after wrong tries, lockouts, httpOnly session
+  cookies, constant-time secret checks, security headers, no user-chosen redirect targets, service worker
+  caches the shell only (production e2e), /dev pages 404 in production, PDF/CSV downloads logged and no-store.
+
 ## All 10 phases built. Waiting on Supabase
 - Create the project, put its keys in `.env.local`, `pnpm supabase db reset`, `pnpm db:types`.
 - Create the first two SAO accounts (`pnpm admin:create`), then run the live e2e tests (they skip until then).

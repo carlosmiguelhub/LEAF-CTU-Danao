@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PartTotals } from "@/modules/sast/aggregate";
-import { instructorDetail, poolTotals } from "./detail";
+import { MIN_FORMS_FOR_DETAIL, instructorDetail, poolTotals } from "./detail";
 import { instructorHref, readResultsParams, resultsHref } from "./params";
 import { paginateReport } from "./report";
 import {
@@ -163,6 +163,30 @@ describe("instructor detail", () => {
     });
     expect(d.result).toBeNull();
     expect(d.items).toEqual([]);
+  });
+
+  it("hides item means, comments and a class's means under 3 forms, so no student can be picked out", () => {
+    const one = instructorDetail({
+      person: person(1, "CRUZ, ANA", 1),
+      classes: classes.slice(1, 2),
+      classSums: totals(1, 5, 4, 3).map((t) => ({ ...t, classId: 1 })),
+      itemSums,
+      comments: ["Only one student wrote this"],
+    });
+    expect(one.result!.forms).toBe(1);
+    expect(one.detailHidden).toBe(true);
+    expect(one.items).toEqual([]);
+    expect(one.comments).toEqual([]);
+    expect(one.classes[0]).toMatchObject({ forms: 1, hidden: true, result: null });
+
+    const d = instructorDetail({ person: person(1, "CRUZ, ANA", 1), classes, classSums, itemSums, comments: ["Good"] });
+    expect(d.detailHidden).toBe(false);
+    expect(d.classes.map((c) => [c.forms, c.hidden, !!c.result])).toEqual([
+      [0, false, false],
+      [1, true, false],
+      [3, false, true],
+    ]);
+    expect(MIN_FORMS_FOR_DETAIL).toBe(3);
   });
 
   it("pools part totals in part order", () => {

@@ -236,10 +236,12 @@ describe("SAST results from seeded forms (tests/fixtures/results)", () => {
     });
     expect(detail.result).toEqual(person.result);
     expect(detail.rate).toEqual({ submitted: 4, due: 8 });
-    expect(detail.classes.map((c) => [c.section, c.submitted, c.due, c.result?.forms])).toEqual([
-      ["BSIT 3A Day", 2, 4, 2],
-      ["BSIT 3B Day", 2, 4, 2],
+    // 2 forms in each class: under the minimum, so per-class means are hidden; the pooled 4 show in full.
+    expect(detail.classes.map((c) => [c.section, c.forms, c.due, c.hidden, c.result])).toEqual([
+      ["BSIT 3A Day", 2, 4, true, null],
+      ["BSIT 3B Day", 2, 4, true, null],
     ]);
+    expect(detail.detailHidden).toBe(false);
     expect(detail.comments.sort()).toEqual(["Explains the lessons clearly.", "Salamat sir 😊"]);
 
     const buf = await renderInstructorReport({ detail, semester: "First Semester, SY 2026-2027", generated: "now" });
@@ -260,9 +262,8 @@ describe("SAST results from seeded forms (tests/fixtures/results)", () => {
       const statement = ITEMS[Number(item.item) - 1]!.text;
       expect(text, `item ${item.item}`).toContain(`${item.item} ${statement} ${item.mean} ${item.vd}`);
     }
-    // Per class, worked from forms.csv: 3A is s1 + s2, 3B is s5 + s6.
-    expect(lines).toContain("T BAUTISTA BSIT 3A Day 2 / 4 5.00 O 4.45 O 3.40 VS 4.29 O");
-    expect(lines).toContain("T BAUTISTA BSIT 3B Day 2 / 4 4.70 O 4.10 VS 3.25 S 4.02 VS");
+    expect(lines).toContain("T BAUTISTA BSIT 3A Day 2 / 4 Under 3 forms: means hidden");
+    expect(lines).toContain("T BAUTISTA BSIT 3B Day 2 / 4 Under 3 forms: means hidden");
     expect(text).toContain("Explains the lessons clearly.");
     expect(text).toContain("Salamat sir");
     expect(text).not.toMatch(/MUST NOT APPEAR|Student S\d|300000\d/);
