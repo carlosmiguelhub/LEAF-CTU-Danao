@@ -131,7 +131,10 @@ describe("validateSheet", () => {
   });
 
   it("refuses a file without the required columns, naming them", () => {
-    const r = validateSheet("students", [["Name", "Section"], ["Maria", "BSIT 3A"]]);
+    const r = validateSheet("students", [
+      ["Name", "Section"],
+      ["Maria", "BSIT 3A"],
+    ]);
     expect(r.fileErrors).toEqual(["Missing columns: Student ID, Last name, First name"]);
     expect(r.ignoredColumns).toEqual(["Name"]);
   });
@@ -157,11 +160,14 @@ describe("validateSheet", () => {
 
 describe("Excel files", () => {
   it("reads date cells as dates and keeps leading zeros of formatted IDs", () => {
-    const ws = XLSX.utils.aoa_to_sheet([
-      ["Student ID", "Last name", "First name", "Birthdate", "Section"],
-      [2301234, "Santos", "Maria", new Date(Date.UTC(2005, 2, 14)), "BSIT 3A"],
-      [123456, "Cruz", "Ana", "03/04/2005", "BSIT 3A"],
-    ], { cellDates: true });
+    const ws = XLSX.utils.aoa_to_sheet(
+      [
+        ["Student ID", "Last name", "First name", "Birthdate", "Section"],
+        [2301234, "Santos", "Maria", new Date(Date.UTC(2005, 2, 14)), "BSIT 3A"],
+        [123456, "Cruz", "Ana", "03/04/2005", "BSIT 3A"],
+      ],
+      { cellDates: true },
+    );
     ws["A3"]!.z = "0000000";
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Students");
@@ -216,9 +222,14 @@ describe("same one?", () => {
 
   it("subjects: same code ignoring spaces is the same; same title under a new code is asked", () => {
     const subjects = [{ id: 7, collegeId: 1, courseCode: "IT 314", title: "Web Systems", label: "IT 314 Web Systems" }];
-    expect(matchSubject({ collegeId: 1, courseCode: "IT314", title: "Anything" }, subjects)).toEqual({ kind: "exact", id: 7 });
+    expect(matchSubject({ collegeId: 1, courseCode: "IT314", title: "Anything" }, subjects)).toEqual({
+      kind: "exact",
+      id: 7,
+    });
     expect(matchSubject({ collegeId: 1, courseCode: "IT 414", title: "web systems" }, subjects).kind).toBe("ask");
     expect(matchSubject({ collegeId: 1, courseCode: "IT 315", title: "Security" }, subjects)).toEqual({ kind: "new" });
-    expect(matchSubject({ collegeId: 2, courseCode: "IT 314", title: "Web Systems" }, subjects)).toEqual({ kind: "new" });
+    expect(matchSubject({ collegeId: 2, courseCode: "IT 314", title: "Web Systems" }, subjects)).toEqual({
+      kind: "new",
+    });
   });
 });

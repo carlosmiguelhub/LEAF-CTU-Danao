@@ -36,7 +36,13 @@ type Valid<T> = { row: number; data: T };
 const byCode = <T extends { code: string }>(list: T[]) => new Map(list.map((x) => [x.code.toUpperCase(), x]));
 
 /** Applies an answer to a "same one?" match, or asks. */
-function decide(row: number, match: Match, answers: Answers, incoming: string, out: Resolution): number | null | undefined {
+function decide(
+  row: number,
+  match: Match,
+  answers: Answers,
+  incoming: string,
+  out: Resolution,
+): number | null | undefined {
   if (match.kind === "exact") return match.id;
   if (match.kind === "new") return null;
   const answer = answers[row];
@@ -55,8 +61,17 @@ export function resolveInstructors(rows: Valid<InstructorRow>[], ref: Reference,
       out.errors.push({ row, message: `Unknown college ${data.college}` });
       continue;
     }
-    const match = matchInstructor({ collegeId: college.id, lastName: data.last_name, firstName: data.first_name }, ref.instructors);
-    const id = decide(row, match, answers, `${data.last_name}, ${data.first_name} (${data.college})`.toUpperCase(), out);
+    const match = matchInstructor(
+      { collegeId: college.id, lastName: data.last_name, firstName: data.first_name },
+      ref.instructors,
+    );
+    const id = decide(
+      row,
+      match,
+      answers,
+      `${data.last_name}, ${data.first_name} (${data.college})`.toUpperCase(),
+      out,
+    );
     if (id === undefined) continue;
     out.payload.push({ id, college_id: college.id, ...data });
   }
@@ -72,10 +87,19 @@ export function resolveSubjects(rows: Valid<SubjectRow>[], ref: Reference, answe
       out.errors.push({ row, message: `Unknown college ${data.college}` });
       continue;
     }
-    const match = matchSubject({ collegeId: college.id, courseCode: data.course_code, title: data.title }, ref.subjects);
+    const match = matchSubject(
+      { collegeId: college.id, courseCode: data.course_code, title: data.title },
+      ref.subjects,
+    );
     const id = decide(row, match, answers, `${data.course_code} ${data.title} (${data.college})`, out);
     if (id === undefined) continue;
-    out.payload.push({ id, college_id: college.id, course_code: data.course_code, title: data.title, units: data.units });
+    out.payload.push({
+      id,
+      college_id: college.id,
+      course_code: data.course_code,
+      title: data.title,
+      units: data.units,
+    });
   }
   return out;
 }
@@ -141,7 +165,11 @@ export function resolveClasses(rows: Valid<ClassRow>[], ref: Reference): Resolut
 }
 
 /** hash: the server's birthdate HMAC; null when BIRTHDATE_PEPPER isn't set (rows with birthdates then fail). */
-export function resolveStudents(rows: Valid<StudentRow>[], ref: Reference, hash: ((iso: string) => string) | null): Resolution {
+export function resolveStudents(
+  rows: Valid<StudentRow>[],
+  ref: Reference,
+  hash: ((iso: string) => string) | null,
+): Resolution {
   const out: Resolution = { errors: [], questions: [], payload: [] };
   const programs = byCode(ref.programs);
   for (const { row, data } of rows) {
@@ -168,7 +196,12 @@ export function resolveStudents(rows: Valid<StudentRow>[], ref: Reference, hash:
       birthdate_hash: data.birthdate && hash ? hash(data.birthdate) : null,
       college_id: program.collegeId,
       section: data.section
-        ? { program_id: program.id, year_level: data.section.year, block: data.section.block, shift: data.section.shift }
+        ? {
+            program_id: program.id,
+            year_level: data.section.year,
+            block: data.section.block,
+            shift: data.section.shift,
+          }
         : null,
     });
   }

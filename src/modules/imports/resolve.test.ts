@@ -63,7 +63,10 @@ describe("resolveInstructors", () => {
 describe("resolveSubjects", () => {
   it("treats IT314 as IT 314", () => {
     const row: SubjectRow = { college: "COT", course_code: "IT314", title: "Web Systems", units: 3 };
-    expect(resolveSubjects([{ row: 2, data: row }], ref, {}).payload[0]).toMatchObject({ id: 200, course_code: "IT314" });
+    expect(resolveSubjects([{ row: 2, data: row }], ref, {}).payload[0]).toMatchObject({
+      id: 200,
+      course_code: "IT314",
+    });
   });
 });
 
@@ -141,7 +144,9 @@ describe("resolveStudents", () => {
       ref,
       null,
     );
-    expect(r.errors).toEqual([{ row: 2, message: "Birthdates can't be saved yet: BIRTHDATE_PEPPER is not configured." }]);
+    expect(r.errors).toEqual([
+      { row: 2, message: "Birthdates can't be saved yet: BIRTHDATE_PEPPER is not configured." },
+    ]);
     expect(r.payload).toHaveLength(1);
   });
 

@@ -163,7 +163,11 @@ export function ImportWizard({ semesters }: { semesters: Semester[] }) {
               setSemesterId(Number(e.target.value));
               setCheck(null);
             }}
-            hint={k.perSemester ? "Sections and classes are saved under this term." : "Instructors and subjects aren't tied to a term."}
+            hint={
+              k.perSemester
+                ? "Sections and classes are saved under this term."
+                : "Instructors and subjects aren't tied to a term."
+            }
           >
             {semesters.map((s) => (
               <option key={s.id} value={s.id}>
@@ -250,9 +254,7 @@ export function ImportWizard({ semesters }: { semesters: Semester[] }) {
       )}
 
       {sheet && sheet.fileErrors.length > 0 && (
-        <Notice tone="danger">
-          {sheet.fileErrors.join(" ")} Download the template to see the expected columns.
-        </Notice>
+        <Notice tone="danger">{sheet.fileErrors.join(" ")} Download the template to see the expected columns.</Notice>
       )}
 
       {/* 3. Validation preview */}
@@ -281,7 +283,11 @@ export function ImportWizard({ semesters }: { semesters: Semester[] }) {
             highlight={(r) => r.errors.length > 0}
             highlightTone="danger"
             columns={[
-              { key: "row", header: "Row", cell: (r) => <span className="font-mono text-mono-sm text-ink-2">{r.row}</span> },
+              {
+                key: "row",
+                header: "Row",
+                cell: (r) => <span className="font-mono text-mono-sm text-ink-2">{r.row}</span>,
+              },
               ...[0, 1, 2].map((i) => ({
                 key: `c${i}`,
                 header: previewHeader(kind, i),
@@ -363,7 +369,11 @@ export function ImportWizard({ semesters }: { semesters: Semester[] }) {
           <Button variant="secondary" icon="download" onClick={() => download(kind)}>
             Download {k.label.toLowerCase()} template
           </Button>
-          {staged && <Button variant="ghost" onClick={reset}>Clear</Button>}
+          {staged && (
+            <Button variant="ghost" onClick={reset}>
+              Clear
+            </Button>
+          )}
           {!check ? (
             <Button
               disabled={!staged || !sheet || sheet.fileErrors.length > 0 || sheet.valid === 0 || pending}

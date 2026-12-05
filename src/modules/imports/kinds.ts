@@ -25,7 +25,12 @@ const text = (max: number, label: string) =>
   z
     .string()
     .transform(clean)
-    .pipe(z.string().min(1, { error: `${label} is missing` }).max(max, { error: `${label} is too long` }));
+    .pipe(
+      z
+        .string()
+        .min(1, { error: `${label} is missing` })
+        .max(max, { error: `${label} is too long` }),
+    );
 
 const optional = (max: number, label: string) =>
   z
@@ -44,16 +49,17 @@ const optionalCollege = z
   .pipe(z.union([z.literal(""), z.string().regex(/^[A-Z]{2,10}$/, { error: "College must be a code like COT" })]))
   .transform((v) => v || null);
 
-const section = z
-  .string()
-  .transform((v, ctx): SectionRef => {
-    const s = parseSection(v);
-    if (!s) {
-      ctx.addIssue({ code: "custom", message: clean(v) ? `Section "${clean(v)}" should look like BSIT 3A or BSIT 3A Night` : "Section is missing" });
-      return z.NEVER;
-    }
-    return s;
-  });
+const section = z.string().transform((v, ctx): SectionRef => {
+  const s = parseSection(v);
+  if (!s) {
+    ctx.addIssue({
+      code: "custom",
+      message: clean(v) ? `Section "${clean(v)}" should look like BSIT 3A or BSIT 3A Night` : "Section is missing",
+    });
+    return z.NEVER;
+  }
+  return s;
+});
 
 const studentId = z
   .string()
@@ -82,7 +88,9 @@ export const subjectRow = z.object({
   units: z
     .string()
     .transform(clean)
-    .pipe(z.union([z.literal(""), z.string().regex(/^\d{1,2}(\.\d)?$/, { error: "Units must be a number like 3 or 1.5" })]))
+    .pipe(
+      z.union([z.literal(""), z.string().regex(/^\d{1,2}(\.\d)?$/, { error: "Units must be a number like 3 or 1.5" })]),
+    )
     .transform((v) => (v ? Number(v) : null)),
 });
 
@@ -264,7 +272,11 @@ const classes: Kind<ClassRow> = {
   schema: classRow,
   key_of: (r) =>
     `${sectionCode(r.section)}|${courseKey(r.course_code)}|${nameKey(r.instructor_last_name)}|${nameKey(r.instructor_first_name)}`,
-  preview: (r) => [r.section ?? "", r.course_code ?? "", `${r.instructor_last_name ?? ""}, ${r.instructor_first_name ?? ""}`],
+  preview: (r) => [
+    r.section ?? "",
+    r.course_code ?? "",
+    `${r.instructor_last_name ?? ""}, ${r.instructor_first_name ?? ""}`,
+  ],
 };
 
 const students: Kind<StudentRow> = {
@@ -310,7 +322,13 @@ const enrolments: Kind<EnrolmentRow> = {
   perSemester: true,
   columns: [
     { key: "student_id", label: "Student ID", required: true, example: "2301234" },
-    { key: "section", label: "Class section", required: true, example: "BSIT 2B", note: "The section the class is held for" },
+    {
+      key: "section",
+      label: "Class section",
+      required: true,
+      example: "BSIT 2B",
+      note: "The section the class is held for",
+    },
     { key: "course_code", label: "Course code", required: true, example: "IT 211" },
     {
       key: "instructor_last_name",

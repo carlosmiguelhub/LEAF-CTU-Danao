@@ -49,7 +49,11 @@ export default async function ImportsPage() {
             rowKey={(b) => String(b.id)}
             empty="No imports yet."
             columns={[
-              { key: "file", header: "File name", cell: (b) => <span className="font-mono text-mono-sm">{b.file_name}</span> },
+              {
+                key: "file",
+                header: "File name",
+                cell: (b) => <span className="font-mono text-mono-sm">{b.file_name}</span>,
+              },
               { key: "kind", header: "Dataset", cell: (b) => (isKind(b.kind) ? KINDS[b.kind].label : b.kind) },
               { key: "rows", header: "Imported rows", numeric: true, cell: (b) => ROWS_IN(b.report).toLocaleString() },
               {
@@ -62,7 +66,11 @@ export default async function ImportsPage() {
               {
                 key: "date",
                 header: "Date",
-                cell: (b) => <span className="font-mono text-mono-sm text-ink-2">{formatDate(b.published_at ?? b.created_at)}</span>,
+                cell: (b) => (
+                  <span className="font-mono text-mono-sm text-ink-2">
+                    {formatDate(b.published_at ?? b.created_at)}
+                  </span>
+                ),
               },
             ]}
           />

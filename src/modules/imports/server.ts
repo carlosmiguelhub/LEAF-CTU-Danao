@@ -32,7 +32,8 @@ export type CheckResult = {
   total: number;
 };
 
-export type PublishResult = { ok: true; report: Record<string, unknown> } | { ok: false; message: string; check?: CheckResult };
+export type PublishResult =
+  { ok: true; report: Record<string, unknown> } | { ok: false; message: string; check?: CheckResult };
 
 async function loadReference(kind: KindKey): Promise<Reference> {
   const client = db();
@@ -47,7 +48,11 @@ async function loadReference(kind: KindKey): Promise<Reference> {
     needInstructors
       ? fetchAll(
           (a, b) =>
-            client.from("instructors").select("id, college_id, last_name, first_name, middle_initial").order("id").range(a, b),
+            client
+              .from("instructors")
+              .select("id, college_id, last_name, first_name, middle_initial")
+              .order("id")
+              .range(a, b),
           "instructors",
         )
       : [],

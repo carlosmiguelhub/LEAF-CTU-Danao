@@ -46,7 +46,8 @@ export const INSTRUCTOR_THRESHOLD = 0.92;
 export type ExistingInstructor = { id: number; collegeId: number; lastName: string; firstName: string; label: string };
 export type IncomingInstructor = { collegeId: number; lastName: string; firstName: string };
 
-export type Match = { kind: "exact"; id: number } | { kind: "ask"; candidates: { id: number; label: string }[] } | { kind: "new" };
+export type Match =
+  { kind: "exact"; id: number } | { kind: "ask"; candidates: { id: number; label: string }[] } | { kind: "new" };
 
 /**
  * exact: same college and same last + first name (case and spacing ignored).
@@ -66,7 +67,9 @@ export function matchInstructor(row: IncomingInstructor, existing: readonly Exis
     .filter(({ e, score }) => score >= INSTRUCTOR_THRESHOLD && (e.collegeId === row.collegeId || score === 1))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
-  return scored.length ? { kind: "ask", candidates: scored.map(({ e }) => ({ id: e.id, label: e.label })) } : { kind: "new" };
+  return scored.length
+    ? { kind: "ask", candidates: scored.map(({ e }) => ({ id: e.id, label: e.label })) }
+    : { kind: "new" };
 }
 
 export type ExistingSubject = { id: number; collegeId: number; courseCode: string; title: string; label: string };

@@ -65,7 +65,8 @@ export function validateRows<T>(kind: KindKey, rows: RawRow[]): Omit<SheetResult
   const seen = new Map<string, number>();
   const results: RowResult<T>[] = rows.map(({ row, cells }) => {
     const parsed = k.schema.safeParse(cells);
-    if (!parsed.success) return { row, ok: false, errors: [...new Set(parsed.error.issues.map((i) => i.message))], cells };
+    if (!parsed.success)
+      return { row, ok: false, errors: [...new Set(parsed.error.issues.map((i) => i.message))], cells };
     const key = k.key_of(parsed.data);
     const first = seen.get(key);
     if (first !== undefined) return { row, ok: false, errors: [`Same as row ${first}`], cells };
