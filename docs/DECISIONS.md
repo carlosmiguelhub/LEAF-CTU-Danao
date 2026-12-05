@@ -96,3 +96,22 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     a submitted form shows only "Submitted". No score or mean is ever sent to the student side.
 40. **"Not my class"** is on each My forms card and at the bottom of the rating form; removed classes are listed
     under "Removed as not my class" with Put back. They don't count in "N of M forms done".
+41. **Precache only the shell's CSS, the icons and /offline.** JS chunks are cached as pages load them
+    (CacheFirst, hashed names), so a phone never downloads the SAO side's spreadsheet and PDF code. Pages are
+    network-only and never stored; page-data (RSC) requests and server actions bypass the worker entirely.
+42. **The service worker is registered only by the student layout, in production** (`pnpm dev` has none). It
+    still controls /admin (scope is the whole site), but there it only serves hashed static files; offline,
+    the SAO sees the browser's own error, not the student offline page.
+43. **A draft holds only what the server hasn't confirmed.** Each tap goes to IndexedDB, then to the queue; a
+    successful save removes it (unless a newer value is waiting). So "merge on reopen" is simply the server's
+    copy with this phone's unsent changes on top.
+44. **Drafts are dropped** on submit, on log out (every draft on the phone), when the server refuses for good
+    (form closed or already sent), and when they belong to a period that is no longer open. A "signed out"
+    refusal keeps them: My forms sends them after the next sign-in.
+45. **"On this phone"** replaces "Not saved yet" in the save status while offline, when IndexedDB works. If it
+    doesn't (private mode, storage full), the form still saves straight to the server and warns before leaving.
+46. **Install help:** Android gets an "Install app" button (Profile) and the chip under the sign-in form, from
+    `beforeinstallprompt`; iPhone gets a dismissible "Share, then Add to Home Screen" tip in the same places,
+    remembered in localStorage. Nothing shows once LEAF runs installed.
+47. **Icons** are drawn from the LEAF mark (white leaf on #6750A4): 192, 512, maskable 512 (glyph inside the safe
+    zone) and a 180 px Apple touch icon, in `public/icons/`.

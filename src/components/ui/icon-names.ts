@@ -36,6 +36,7 @@ export const ICON_NAMES = [
   "history",
   "info",
   "install_mobile",
+  "ios_share",
   "key",
   "lock",
   "lock_reset",
@@ -64,6 +65,7 @@ export const ICON_NAMES = [
   "visibility",
   "visibility_off",
   "warning",
+  "wifi_off",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

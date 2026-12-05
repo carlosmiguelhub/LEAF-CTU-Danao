@@ -4,6 +4,19 @@
  */
 export type Refusal = { error: string; final: boolean };
 
+/**
+ * A rating save found no session. Final, so the form stops instead of retrying, but the phone keeps its drafts
+ * and sends them after the student signs in again (docs/SPEC.md > Offline-safe answers, 7).
+ */
+export const SIGNED_OUT = {
+  ok: false,
+  error:
+    "You were signed out (2 hours without activity, or you logged out elsewhere). Sign in again: your answers are kept.",
+  final: true,
+} as const;
+
+export const isSignedOut = (error: string) => error === SIGNED_OUT.error;
+
 export function studentRefusal(message: string): Refusal {
   const m = message.toLowerCase();
   if (m.includes("already submitted")) return { error: "You already submitted this form.", final: true };

@@ -7,19 +7,26 @@ import { type DbFormRow, type FormCard, toCard } from "./summary";
 
 /** Student-side reads. Callers have passed requireStudent(); every function takes that student's row id. */
 
-export type OpenPeriod = { label: string; opensAt: string | null; closesAt: string | null; started: boolean };
+export type OpenPeriod = {
+  id: number;
+  label: string;
+  opensAt: string | null;
+  closesAt: string | null;
+  started: boolean;
+};
 
 /** The open period (there is at most one), whether or not its start date has come. */
 export async function openPeriod(): Promise<OpenPeriod | null> {
   const { data, error } = await db()
     .from("evaluation_periods")
-    .select("opens_at, closes_at, semesters(academic_year, term)")
+    .select("id, opens_at, closes_at, semesters(academic_year, term)")
     .eq("status", "open")
     .maybeSingle();
   if (error) throw new Error(`open period: ${error.message}`);
   if (!data) return null;
   const s = data.semesters as unknown as { academic_year: string; term: Term } | null;
   return {
+    id: data.id,
     label: s ? semesterLabel(s.term, s.academic_year) : "This semester",
     opensAt: data.opens_at,
     closesAt: data.closes_at,

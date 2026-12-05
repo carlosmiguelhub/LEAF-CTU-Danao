@@ -2,7 +2,8 @@
  * The autosave queue for the rating form (docs/SPEC.md > Rating form): every tap is queued and sent one
  * request at a time; a newer value for the same item replaces a waiting one; a failed send is retried with
  * backoff (1 s, 2 s, 4 s ... up to 30 s) until it works or the server says it never will.
- * No React and no browser APIs, so it is unit-tested with fake timers. Phase 8 adds IndexedDB underneath.
+ * No React and no browser APIs, so it is unit-tested with fake timers. Each send also clears its change from
+ * the phone's draft (drafts.ts), so the queue itself keeps nothing that would be lost.
  */
 
 export type SendResult = { ok: true } | { ok: false; error: string; final?: boolean };
@@ -41,6 +42,15 @@ export class SaveQueue {
 
   get pending(): number {
     return this.order.length;
+  }
+
+  /** Back online: stop waiting out the backoff and send now. */
+  retryNow(): void {
+    if (!this.timer) return;
+    clearTimeout(this.timer);
+    this.timer = null;
+    this.failures = 0;
+    void this.pump();
   }
 
   /** Resolves true once everything queued is saved, false if the queue stopped for good. Retries now. */

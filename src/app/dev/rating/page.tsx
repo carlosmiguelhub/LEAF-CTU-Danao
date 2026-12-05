@@ -4,8 +4,8 @@ import { AppBar } from "@/components/student/AppBar";
 import { StudentFrame } from "@/components/student/StudentFrame";
 
 /**
- * Dev-only preview of the rating form with sample data (404 in production). Taps try to save and show
- * "Not saved yet" here, since there is no signed-in student; the layout is what this page is for.
+ * Dev-only preview of the rating form with sample data (404 in production). Taps are kept on this browser
+ * (student 0) and the saves to the server fail, since there is no signed-in student; the layout is the point.
  */
 export default function RatingPreview() {
   if (process.env.NODE_ENV === "production") notFound();
@@ -14,7 +14,7 @@ export default function RatingPreview() {
       <StudentFrame className="md:max-w-[880px]">
         <AppBar back={{ href: "/dev/kit", label: "Kit" }} title="Rating form" />
         <RatingForm
-          classId={1}
+          draft={{ student: 0, period: 0, classId: 1 }}
           info={{
             courseCode: "IT 314",
             title: "Web Systems and Technologies",

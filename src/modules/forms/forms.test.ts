@@ -145,6 +145,19 @@ describe("autosave queue", () => {
     expect(q.pending).toBe(0);
   });
 
+  it("retryNow sends at once and restarts the backoff (back online)", async () => {
+    let calls = 0;
+    const q = new SaveQueue();
+    q.put("x", async () => (++calls < 4 ? { ok: false, error: "offline" } : { ok: true }));
+    await vi.advanceTimersByTimeAsync(1000 + 2000);
+    expect(calls).toBe(3); // next try in 4 s
+    q.retryNow();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toBe(4);
+    expect(q.pending).toBe(0);
+    q.retryNow(); // nothing waiting: no-op
+  });
+
   it("flush retries right away instead of waiting out the backoff", async () => {
     let calls = 0;
     const q = new SaveQueue();

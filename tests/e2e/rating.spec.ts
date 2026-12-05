@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { hashPassword } from "../../src/lib/auth/password";
 import { readStudentSecret } from "../../src/lib/auth/student-session";
@@ -22,7 +22,8 @@ test.describe("with a real Supabase", () => {
 
   const sb = () => createClient(db!.url, db!.serviceRoleKey, { auth: { persistSession: false } });
   const studentId = String(8_000_000 + Math.floor(Math.random() * 999_999)).slice(0, 7);
-  const ids: { period?: number; student?: number } = {};
+  const offlineId = String(Number(studentId) + 1);
+  const ids: { period?: number; student?: number; offline?: number } = {};
   type Result = { data: unknown; error: { message: string } | null };
   /** The data of a Supabase result, or throw its error. */
   const ok = (r: Result): unknown => {
@@ -76,22 +77,27 @@ test.describe("with a real Supabase", () => {
         { semester_id: semester, instructor_id: instructor, subject_id: subject, section_id: section },
         { onConflict: "semester_id,instructor_id,subject_id,section_id" },
       );
-    ids.student = idOf(
-      await sb()
-        .from("students")
-        .insert({
-          student_id: studentId,
-          last_name: "Rater",
-          first_name: "Ria",
-          college_id: cot,
-          password_hash: await hashPassword("rate them all 1"),
-          claimed_at: new Date().toISOString(),
-          consent_at: new Date().toISOString(),
-        })
-        .select("id")
-        .single(),
-    );
-    ok(await sb().from("student_sections").insert({ student_id: ids.student, section_id: section }));
+    const addStudent = async (id: string, first: string) => {
+      const row = idOf(
+        await sb()
+          .from("students")
+          .insert({
+            student_id: id,
+            last_name: "Rater",
+            first_name: first,
+            college_id: cot,
+            password_hash: await hashPassword("rate them all 1"),
+            claimed_at: new Date().toISOString(),
+            consent_at: new Date().toISOString(),
+          })
+          .select("id")
+          .single(),
+      );
+      ok(await sb().from("student_sections").insert({ student_id: row, section_id: section }));
+      return row;
+    };
+    ids.student = await addStudent(studentId, "Ria");
+    ids.offline = await addStudent(offlineId, "Off");
     const existing = rows(
       await sb().from("evaluation_periods").select("id").eq("semester_id", semester).neq("status", "cancelled"),
     );
@@ -105,13 +111,62 @@ test.describe("with a real Supabase", () => {
     if (ids.period) await sb().rpc("close_period", { p_period: ids.period, p_actor: "e2e" });
   });
 
-  test("rate one class end to end", async ({ page }) => {
-    test.setTimeout(120_000);
+  async function signIn(page: Page, id: string) {
     await page.goto("/login");
-    await page.getByLabel("Student ID").fill(studentId);
+    await page.getByLabel("Student ID").fill(id);
     await page.getByLabel("Password", { exact: true }).fill("rate them all 1");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/forms$/);
+  }
+
+  test("answers given offline reach the server once back online", async ({ page, context }) => {
+    test.setTimeout(120_000);
+    await signIn(page, offlineId);
+    await page.getByRole("link", { name: "Continue: E2E 101" }).click();
+    await expect(page.getByText("Step 1 of 4 · Part I")).toBeVisible();
+
+    await context.setOffline(true);
+    const radios = page.getByRole("radiogroup");
+    for (let i = 0; i < 10; i++) await radios.nth(i).getByRole("radio").nth(1).click();
+    await expect(page.getByText("10 of 10 rated")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "On this phone" })).toBeVisible();
+    await page.getByRole("navigation", { name: "Parts" }).getByRole("button", { name: "Review" }).click();
+    await expect(page.getByRole("button", { name: "Submit" })).toBeDisabled();
+    await expect(page.getByText(/You're offline\. Submitting needs a connection/)).toBeVisible();
+
+    await context.setOffline(false);
+    await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible({ timeout: 30_000 });
+    const saved = rows(
+      await sb()
+        .from("answers")
+        .select("item_no, score, responses!inner(enrolments!inner(student_id))")
+        .eq("responses.enrolments.student_id", ids.offline!),
+    ) as { item_no: number; score: number }[];
+    expect(saved.map((a) => a.item_no).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(saved.every((a) => a.score === 4)).toBe(true);
+
+    // Reopened, the form shows them; logging out clears this phone's copy.
+    await page.reload();
+    await expect(page.getByText("10 of 30 rated")).toBeVisible();
+    await page.goto("/profile");
+    await page.getByRole("button", { name: "Log out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    const left = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const req = indexedDB.open("leaf");
+          req.onsuccess = () => {
+            const count = req.result.transaction("drafts", "readonly").objectStore("drafts").count();
+            count.onsuccess = () => resolve(count.result);
+          };
+        }),
+    );
+    expect(left).toBe(0);
+  });
+
+  test("rate one class end to end", async ({ page }) => {
+    test.setTimeout(120_000);
+    await signIn(page, studentId);
     await expect(page.getByText("0 of 1 forms done")).toBeVisible();
 
     await page.getByRole("link", { name: "Continue: E2E 101" }).click();

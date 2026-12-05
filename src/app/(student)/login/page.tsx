@@ -7,6 +7,7 @@ import { sectionHint } from "@/lib/auth/student-rules";
 import { readTurnstile } from "@/lib/auth/turnstile";
 import { AuthHeader } from "@/components/student/AuthHeader";
 import { AuthPage } from "../_forms/AuthPage";
+import { InstallPrompt } from "../_forms/InstallPrompt";
 import { LoginForm } from "../_forms/LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -44,6 +45,7 @@ export default async function LoginPage({
       />
       {!ready && <StudentNotice tone="info">{STUDENT_NOT_CONFIGURED}</StudentNotice>}
       <LoginForm disabled={!ready} siteKey={readTurnstile()?.siteKey ?? null} section={section} />
+      <InstallPrompt compact />
     </AuthPage>
   );
 }

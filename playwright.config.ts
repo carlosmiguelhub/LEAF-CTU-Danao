@@ -9,5 +9,11 @@ export default defineConfig({
     { name: "student-phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
     { name: "sao-desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: { command: "pnpm dev", url: "http://localhost:3000", reuseExistingServer: !process.env.CI },
+  // E2E_PROD=1 tests a production build (the service worker only runs there).
+  webServer: {
+    command: process.env.E2E_PROD ? "pnpm build && pnpm start" : "pnpm dev",
+    url: "http://localhost:3000",
+    reuseExistingServer: !process.env.CI,
+    timeout: 300_000,
+  },
 });

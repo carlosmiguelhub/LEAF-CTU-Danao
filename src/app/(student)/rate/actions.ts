@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { type Student, currentStudent } from "@/lib/auth/student";
 import { db } from "@/lib/db/server";
-import { studentRefusal } from "@/modules/forms/messages";
+import { SIGNED_OUT, studentRefusal } from "@/modules/forms/messages";
 import type { SendResult } from "@/modules/forms/queue";
 import { COMMENT_MAX, ITEM_COUNT } from "@/modules/sast/instrument";
 
@@ -22,16 +22,10 @@ const answer = z.object({
 });
 const comment = z.object({ classId, text: z.string().max(COMMENT_MAX) });
 
-/**
- * Unlike pages, these don't redirect when the session is gone: a redirect would pull the student off the form
- * mid-rating. The queue stops and the form says to sign in again; every answer saved so far is kept.
+/*
+ * Unlike pages, these don't redirect when the session is gone (SIGNED_OUT): a redirect would pull the student
+ * off the form mid-rating. The queue stops and the form says to sign in again; the phone keeps the answers.
  */
-const SIGNED_OUT = {
-  ok: false,
-  error:
-    "You were signed out (2 hours without activity, or you logged out elsewhere). Sign in again: your saved answers are kept.",
-  final: true,
-} as const satisfies SendResult;
 
 async function student(): Promise<Student | null> {
   return currentStudent();

@@ -3,12 +3,12 @@ import Link from "next/link";
 import { AppBar } from "@/components/student/AppBar";
 import { BottomNav } from "@/components/student/BottomNav";
 import { Card } from "@/components/student/Card";
-import { PillButton } from "@/components/student/PillButton";
 import { StudentFrame } from "@/components/student/StudentFrame";
 import { currentSections, requireStudent } from "@/lib/auth/student";
 import { readTurnstile } from "@/lib/auth/turnstile";
-import { signOutStudent } from "../actions";
 import { ChangePasswordForm } from "../_forms/ChangePasswordForm";
+import { InstallPrompt } from "../_forms/InstallPrompt";
+import { LogoutButton } from "../_forms/LogoutButton";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -55,13 +55,10 @@ export default async function ProfilePage() {
         </Card>
 
         <div className="flex flex-col gap-gutter-sm">
-          <form action={signOutStudent}>
-            <PillButton type="submit" variant="outlined" icon="logout" block large>
-              Log out
-            </PillButton>
-          </form>
+          <InstallPrompt />
+          <LogoutButton />
           <p className="text-center font-body text-body-sm text-on-surface-variant">
-            Logging out signs you out on every device.{" "}
+            Logging out signs you out on every device and clears answers kept on this phone.{" "}
             <Link href="/privacy" className="text-primary underline">
               Privacy notice
             </Link>

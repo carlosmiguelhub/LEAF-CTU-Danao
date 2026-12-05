@@ -148,4 +148,21 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   tests for the new functions. e2e: the rating form needs a session; "rate one class end to end" on a 390 px
   phone (`tests/e2e/rating.spec.ts`) skips until Supabase is configured.
 
-## Next: Phase 8 — PWA and offline answers
+## Phase 8: PWA and offline answers — built 2026-12-06 (the live offline test waits for Supabase)
+- **Installable:** `src/app/manifest.ts` (LEAF, standalone, theme #6750A4, start_url `/forms`), icons in
+  `public/icons/`, Apple web-app metadata in the root layout.
+- **Service worker** (`src/app/sw.ts`, Serwist; served at `/serwist/sw.js` by `src/app/serwist/[path]/route.ts`):
+  precaches the CSS, icons and `/offline`; caches hashed static files and the icon font as they load; pages are
+  network-only, and offline a student page shows `/offline`. Registered by the student layout in production.
+- **Install prompt** (`_forms/InstallPrompt.tsx`, logic in `src/modules/pwa/install.ts`): Android button, one-time
+  iPhone tip; on sign-in and Profile.
+- **Offline answers:** `src/modules/forms/drafts.ts` (pure) + `draft-store.ts` (IndexedDB via idb). The rating
+  form keeps every tap on the phone first, merges unsent changes on reopen, retries at once when back online,
+  shows "On this phone", and disables Submit offline. My forms (`_forms/PendingDrafts.tsx`) sends drafts left
+  from earlier (offline, or after the session ran out). Submit and log out clear drafts.
+- **Tests:** 215 unit tests in all (drafts, retryNow, install mode). e2e: manifest and offline page;
+  `E2E_PROD=1 pnpm test:e2e` builds and starts production and checks that the worker caches only the shell and
+  shows `/offline` (passes); "answers given offline reach the server" (`tests/e2e/rating.spec.ts`) skips until
+  Supabase is configured.
+
+## Next: Phase 9 — Dashboard, Progress, Problem reports, Settings

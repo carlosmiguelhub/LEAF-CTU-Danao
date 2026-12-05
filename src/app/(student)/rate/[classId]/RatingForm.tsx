@@ -2,16 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PillButton } from "@/components/student/PillButton";
 import { StudentNotice } from "@/components/student/StudentNotice";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/Icon";
+import { useOnline } from "@/lib/use-online";
+import { available, deleteDraft, getDraft, recordChange } from "@/modules/forms/draft-store";
+import { type Change, type DraftRef, mergeDraft } from "@/modules/forms/drafts";
+import { isSignedOut } from "@/modules/forms/messages";
 import { type QueueStatus, SaveQueue } from "@/modules/forms/queue";
 import { COMMENT_MAX, ITEM_COUNT, ITEM_STEM, PARTS, SCALE, type Score } from "@/modules/sast/instrument";
-import { saveAnswer, saveComment, setNotMine, submitForm } from "../actions";
+import { setNotMine, submitForm } from "../actions";
+import { queueKey, sendChange } from "../sync";
 
 type Info = { courseCode: string; title: string; section: string; instructor: string };
+
+const OFFLINE_SUBMIT =
+  "You're offline. Submitting needs a connection; your answers are saved on this phone until then.";
 
 const REVIEW = PARTS.length; // step index of the Review screen
 const STEP_NAMES = [...PARTS.map((p) => p.title), "Review"];
@@ -22,18 +30,27 @@ const firstOpenStep = (answers: Record<number, Score>) => {
   return i === -1 ? REVIEW : i;
 };
 
+/**
+ * The rating form. Every tap is kept on the phone first (IndexedDB, drafts.ts), then sent by the autosave
+ * queue; reopening the form merges this phone's unsent changes over the server's copy (docs/SPEC.md >
+ * Offline-safe answers).
+ */
 export function RatingForm({
-  classId,
+  draft: draftProp,
   info,
   initialAnswers,
   initialComment,
 }: {
-  classId: number;
+  draft: DraftRef;
   info: Info;
   initialAnswers: Record<number, Score>;
   initialComment: string;
 }) {
   const router = useRouter();
+  const { student, period, classId } = draftProp;
+  const draft = useMemo<DraftRef>(() => ({ student, period, classId }), [student, period, classId]);
+  const initial = useRef(initialAnswers);
+  const online = useOnline();
   const [answers, setAnswers] = useState(initialAnswers);
   const [comment, setComment] = useState(initialComment);
   const [step, setStep] = useState(() => firstOpenStep(initialAnswers));
@@ -43,18 +60,67 @@ export function RatingForm({
   const queue = useRef<SaveQueue | null>(null);
   queue.current ??= new SaveQueue(setStatus);
   const commentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Whether this phone keeps drafts (IndexedDB works). Until known, assume not. */
+  const [onPhone, setOnPhone] = useState(false);
+  /** Items tapped (and the comment typed) before the draft was read: those win over the draft. */
+  const touched = useRef(new Set<string>());
 
   const answered = Object.keys(answers).length;
   const stopped = status.kind === "stopped";
 
-  // Warn before leaving with saves still on their way.
+  /** Keep a change on the phone, then queue it for the server. */
+  const sync = useCallback(
+    (c: Change) => {
+      void recordChange(draft, c).then(() => queue.current!.put(queueKey(c), sendChange(draft, c)));
+    },
+    [draft],
+  );
+
+  // Reopening: merge this phone's unsent changes over the server's copy and send them.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const kept = await available();
+      const merged = mergeDraft({ answers: initial.current, comment: "" }, await getDraft(draft));
+      if (cancelled) return;
+      setOnPhone(kept);
+      const pending = merged.pending.filter((c) => !touched.current.has(queueKey(c)));
+      if (!pending.length) return;
+      if (!touched.current.size) setStep(firstOpenStep(merged.answers));
+      setAnswers((cur) => {
+        const next = { ...cur };
+        for (const c of pending) if (c.kind === "answer") next[c.item] = c.score;
+        return next;
+      });
+      for (const c of pending) {
+        if (c.kind === "comment") setComment(c.text);
+        queue.current!.put(queueKey(c), sendChange(draft, c));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [draft]);
+
+  // Back online: send what is waiting now instead of waiting out the backoff.
+  useEffect(() => {
+    if (online) queue.current!.retryNow();
+  }, [online]);
+
+  // A refusal that will never pass (form closed or already sent): nothing left worth keeping. Signed out:
+  // keep the drafts; they are sent after the student signs in again.
+  useEffect(() => {
+    if (status.kind === "stopped" && !isSignedOut(status.error)) void deleteDraft(draft);
+  }, [status, draft]);
+
+  // Warn before leaving with saves on their way, unless the phone keeps them.
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (queue.current && queue.current.pending > 0) e.preventDefault();
+      if (!onPhone && queue.current && queue.current.pending > 0) e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, []);
+  }, [onPhone]);
 
   const go = useCallback((s: number) => {
     setStep(s);
@@ -65,7 +131,8 @@ export function RatingForm({
     if (stopped) return;
     const next = { ...answers, [item]: score };
     setAnswers(next);
-    queue.current!.put(`item:${item}`, () => saveAnswer({ classId, item, score }));
+    touched.current.add(`item:${item}`);
+    sync({ kind: "answer", item, score });
     // Scroll to the next unanswered statement in this part (a first answer, not a change of mind).
     if (answers[item]) return;
     const part = PARTS[step]!;
@@ -80,10 +147,9 @@ export function RatingForm({
 
   function typeComment(text: string) {
     setComment(text);
+    touched.current.add("comment");
     if (commentTimer.current) clearTimeout(commentTimer.current);
-    commentTimer.current = setTimeout(() => {
-      queue.current!.put("comment", () => saveComment({ classId, text }));
-    }, 800);
+    commentTimer.current = setTimeout(() => sync({ kind: "comment", text }), 800);
   }
 
   async function submit() {
@@ -92,11 +158,18 @@ export function RatingForm({
       setSubmitError(`Answer all ${ITEM_COUNT} statements first.`);
       return;
     }
+    if (!navigator.onLine) {
+      setSubmitError(OFFLINE_SUBMIT);
+      return;
+    }
     if (!window.confirm("Submit this form? You can't change your answers after.")) return;
     setSubmitting(true);
     if (commentTimer.current) {
       clearTimeout(commentTimer.current);
-      queue.current!.put("comment", () => saveComment({ classId, text: comment }));
+      commentTimer.current = null;
+      const c: Change = { kind: "comment", text: comment };
+      await recordChange(draft, c);
+      queue.current!.put(queueKey(c), sendChange(draft, c));
     }
     const saved = await queue.current!.flush();
     if (!saved) {
@@ -106,12 +179,13 @@ export function RatingForm({
     try {
       const r = await submitForm({ classId });
       if (r.ok) {
+        await deleteDraft(draft);
         router.replace(`/rate/${classId}/done`);
         return;
       }
       setSubmitError(r.error);
     } catch {
-      setSubmitError("Couldn't reach LEAF. Your answers are saved; check your connection and submit again.");
+      setSubmitError("Couldn't reach LEAF. Your answers are kept; check your connection and submit again.");
     }
     setSubmitting(false);
   }
@@ -139,7 +213,7 @@ export function RatingForm({
               {info.title} · {info.section}
             </span>
           </div>
-          <SaveStatus status={status} />
+          <SaveStatus status={status} online={online} onPhone={onPhone} />
         </div>
         <div className="flex items-center justify-between font-label text-label-md text-on-surface-variant">
           <span>
@@ -177,7 +251,7 @@ export function RatingForm({
         {stopped && (
           <StudentNotice tone="error">
             {status.error}{" "}
-            {status.error.startsWith("You were signed out") && (
+            {isSignedOut(status.error) && (
               <Link href="/login" className="font-label text-label-lg underline">
                 Sign in
               </Link>
@@ -225,12 +299,13 @@ export function RatingForm({
         {step === REVIEW && (
           <div className="flex flex-col gap-gutter-sm">
             {submitError && <StudentNotice tone="error">{submitError}</StudentNotice>}
+            {!online && !submitError && <StudentNotice tone="info">{OFFLINE_SUBMIT}</StudentNotice>}
             <PillButton
               large
               block
               icon="send"
               onClick={submit}
-              disabled={submitting || stopped || answered < ITEM_COUNT}
+              disabled={submitting || stopped || !online || answered < ITEM_COUNT}
             >
               {submitting ? "Submitting…" : "Submit"}
             </PillButton>
@@ -390,13 +465,27 @@ function Review({
   );
 }
 
-function SaveStatus({ status }: { status: QueueStatus }) {
-  const view = {
-    saved: { icon: "cloud_done", text: "Saved", cls: "text-on-surface-variant" },
-    saving: { icon: "progress_activity", text: "Saving…", cls: "text-on-surface-variant" },
-    retrying: { icon: "cloud_off", text: "Not saved yet", cls: "text-error" },
-    stopped: { icon: "error", text: "Not saving", cls: "text-error" },
-  }[status.kind] as { icon: "cloud_done" | "progress_activity" | "cloud_off" | "error"; text: string; cls: string };
+/**
+ * Saved (on the server), Saving, or, while the connection is down: "On this phone" when the phone keeps the
+ * drafts, "Not saved yet" when it can't.
+ */
+function SaveStatus({ status, online, onPhone }: { status: QueueStatus; online: boolean; onPhone: boolean }) {
+  type View = {
+    icon: "cloud_done" | "progress_activity" | "cloud_off" | "smartphone" | "error";
+    text: string;
+    cls: string;
+  };
+  const waiting = status.kind === "retrying" || (status.kind === "saving" && !online);
+  const view: View =
+    waiting && onPhone
+      ? { icon: "smartphone", text: "On this phone", cls: "text-on-surface-variant" }
+      : waiting
+        ? { icon: "cloud_off", text: "Not saved yet", cls: "text-error" }
+        : status.kind === "saving"
+          ? { icon: "progress_activity", text: "Saving…", cls: "text-on-surface-variant" }
+          : status.kind === "stopped"
+            ? { icon: "error", text: "Not saving", cls: "text-error" }
+            : { icon: "cloud_done", text: "Saved", cls: "text-on-surface-variant" };
   return (
     <span role="status" className={cx("flex shrink-0 items-center gap-gutter-xs font-label text-label-md", view.cls)}>
       <Icon name={view.icon} className="text-[18px]" />

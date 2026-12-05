@@ -5,7 +5,7 @@ import { PillButton } from "@/components/student/PillButton";
 import { StudentFrame } from "@/components/student/StudentFrame";
 import { Icon } from "@/components/ui/Icon";
 import { requireStudent } from "@/lib/auth/student";
-import { formState } from "@/modules/forms/server";
+import { formState, openPeriod } from "@/modules/forms/server";
 import { RatingForm } from "./RatingForm";
 
 export const metadata: Metadata = { title: "Rate" };
@@ -16,15 +16,15 @@ export default async function RatePage({ params }: { params: Promise<{ classId: 
   const { classId: raw } = await params;
   if (!/^\d{1,9}$/.test(raw)) notFound();
   const classId = Number(raw);
-  const form = await formState(student.id, classId);
+  const [form, period] = await Promise.all([formState(student.id, classId), openPeriod()]);
   if (form?.status === "done") redirect(`/rate/${classId}/done`);
 
   return (
     <StudentFrame className="md:max-w-[880px]">
       <AppBar back={{ href: "/forms", label: "My Forms" }} title="Rating form" />
-      {form ? (
+      {form && period ? (
         <RatingForm
-          classId={classId}
+          draft={{ student: student.id, period: period.id, classId }}
           info={{ courseCode: form.courseCode, title: form.title, section: form.section, instructor: form.instructor }}
           initialAnswers={form.answers}
           initialComment={form.comment}

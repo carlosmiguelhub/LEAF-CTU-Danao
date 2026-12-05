@@ -14,6 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import { myForms, openPeriod } from "@/modules/forms/server";
 import { type FormCard, byInstructor, progress } from "@/modules/forms/summary";
 import { NotMineButton } from "../_forms/NotMineButton";
+import { PendingDrafts } from "../_forms/PendingDrafts";
 
 export const metadata: Metadata = { title: "My Forms" };
 
@@ -31,6 +32,7 @@ export default async function FormsPage() {
       <AppBar title="My Forms" />
       <main className="flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
         <h1 className="font-headline text-headline-sm text-on-surface">Hi, {student.firstName}</h1>
+        <PendingDrafts student={student.id} period={period?.id ?? null} />
 
         {!period ? (
           <Empty icon="calendar_today" title="No evaluation is open right now">
