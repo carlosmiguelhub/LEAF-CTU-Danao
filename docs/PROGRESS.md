@@ -242,6 +242,14 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - **Top bar:** the active period and its status (`PeriodBadge`, links to Evaluation Periods), from
   `AdminTopBar`. `activePeriod()` is wrapped in React `cache()` so it runs once per request.
 
+## CTU seal icons — 2026-12-06
+- The browser tab icon (`src/app/favicon.ico`, 16/32/48 px) and the PWA icons (`public/icons/`: 192 and 512
+  "any" with see-through corners, a 512 maskable on white within Android's safe circle, and the 180 px iPhone
+  icon on white) are the CTU seal, replacing the leaf.
+- Made by `python scripts/gen-icons.py` from the seal photo in Design/: cut to a circle and reduced to 256
+  colours (16-95 KB each).
+- A phone that already installed LEAF may keep the old icon until it is reinstalled.
+
 ## Light and dark mode — 2026-12-06
 - **Choices:** System (default), Light or Dark.
   - Students choose on Profile > Appearance; the SAO in the sidebar's bottom card (Theme).

@@ -79,6 +79,8 @@ pnpm db:types regenerates src/lib/db/database.types.ts from the project.
   checks contrast in both modes: run it after changing a colour.
 - Brand mark: the CTU seal beside the word LEAF, via <CampusSeal size={n}/>
   (src/components/ui/CampusSeal.tsx, src/assets/ctu-seal.webp; source image in Design/).
+  The favicon (src/app/favicon.ico) and the PWA / home-screen icons (public/icons/)
+  are the seal too: regenerate them with python scripts/gen-icons.py (Pillow).
 - Icons: Material Symbols via <Icon name="..."/> (src/components/ui/Icon.tsx).
   The font is subset to ICON_NAMES; add a name there before using it.
   Size an icon with text-[Npx]. Its class is leaf-icon, never
