@@ -85,8 +85,9 @@ pnpm db:types regenerates src/lib/db/database.types.ts from the project.
 ## Layout
 src/app/(student)/...   student pages
 src/app/admin/(signin)  SAO sign-in steps (no shell)
-src/app/admin/(app)     SAO pages behind requireAdmin(), with sidebar;
-                        start each page with <AdminTopBar/>
+src/app/admin/(app)     SAO pages behind requireAdmin(), with sidebar (grouped nav in
+                        components/sao/nav.ts, admin + Sign out at the bottom);
+                        start each page with <AdminTopBar/> (shows the active period)
 src/lib/auth            requireAdmin(), sign-in rules, lockouts, idle cookie
 src/app/dev/kit         component gallery (both themes); /dev/rating previews the rating form;
                         /dev/report shows the two PDFs with made-up data

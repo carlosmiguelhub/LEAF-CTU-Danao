@@ -110,13 +110,17 @@ export default function KitPage() {
       <section className="theme-sao overflow-x-auto bg-background font-body text-ink">
         <div className="flex min-w-[1200px] border-t border-line">
           <div className="[&>aside]:static [&>aside]:h-auto">
-            <Sidebar current="/admin/results" period={{ label: "First Semester, SY 2026-2027", status: "open" }} />
+            <Sidebar
+              current="/admin/results"
+              admin={{ name: "Sample Admin", title: "SAST Focal Person" }}
+              signOut={kitSignOut}
+            />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
             <TopBar
               title="SAO kit · Slate"
               subtitle="Every SAO component on its own theme"
-              admin={{ name: "Sample Admin", title: "SAST Focal Person" }}
+              period={{ label: "First Semester, SY 2026-2027", status: "open" }}
               actions={<Button variant="secondary" icon="notifications" aria-label="Notifications" />}
             />
             <main className="flex max-w-[1200px] flex-col gap-6 p-8">
@@ -214,4 +218,9 @@ export default function KitPage() {
       </section>
     </div>
   );
+}
+
+/** The kit's Sign out button does nothing. */
+async function kitSignOut() {
+  "use server";
 }

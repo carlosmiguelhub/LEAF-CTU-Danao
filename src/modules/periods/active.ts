@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "@/lib/db/server";
 import { type PeriodStatus, type PeriodSummary, type Term, pickActivePeriod, semesterLabel } from "./label";
 
@@ -7,8 +8,14 @@ type Row = {
   semesters: { academic_year: string; term: Term; is_current: boolean } | null;
 };
 
-/** The sidebar's active-period pill. Admin pages only (the caller has passed requireAdmin()). */
-export async function activePeriod(): Promise<{ label: string; status: "open" | "draft" | "closed" } | null> {
+/**
+ * The top bar's active-period badge. Admin pages only (the caller has passed requireAdmin()).
+ * cache(): one query per request, however many components ask.
+ */
+export const activePeriod = cache(async function activePeriod(): Promise<{
+  label: string;
+  status: "open" | "draft" | "closed";
+} | null> {
   const { data, error } = await db()
     .from("evaluation_periods")
     .select("status, semesters(academic_year, term, is_current)")
@@ -27,4 +34,4 @@ export async function activePeriod(): Promise<{ label: string; status: "open" | 
   );
   if (!picked || picked.status === "cancelled") return null;
   return { label: semesterLabel(picked.term, picked.academicYear), status: picked.status };
-}
+});

@@ -9,7 +9,7 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   `student.css` (.theme-student) and `sao.css` (.theme-sao), with exact values from the Stitch tailwind configs.
 - Fonts: Roboto, Inter, JetBrains Mono via next/font. Material Symbols subset to `ICON_NAMES`.
 - Student kit: AppBar, BottomNav, Card, PillButton, TextField, StatusChip, ProgressBar, StudentFrame.
-- SAO kit: Sidebar (9 items + active period pill), TopBar, StatCard, DataTable, Badge + VdBadge, Button, Input.
+- SAO kit: Sidebar (9 items; now grouped, with the admin and Sign out), TopBar, StatCard, DataTable, Badge + VdBadge, Button, Input.
 - `/dev/kit` shows everything on both themes (404 in production). e2e: `tests/e2e/kit.spec.ts`.
 - Supabase: placeholder `.env.local` only.
 
@@ -47,8 +47,8 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   `src/lib/auth/limits.ts`. Limits are 5 tries per email + IP, 20 per IP, and 5 wrong codes per account, each
   locking for 15 minutes.
 - **Audit:** `src/lib/audit.ts` logs sign-in, refused sign-in, 2FA set up, password chosen and sign-out.
-- **Shell** in `src/app/admin/(app)/`: sidebar with the active-period pill, TopBar with the SAO's name and a
-  sign-out button, and an empty Dashboard with "Getting started" steps.
+- **Shell** in `src/app/admin/(app)/`: sidebar and TopBar (rearranged later: see "SAO shell rearranged"),
+  and an empty Dashboard with "Getting started" steps.
 - **Account scripts:** `pnpm admin:create` and `pnpm admin:reset` set temporary passwords. Both refuse to run
   while Supabase is a placeholder.
 - **Fixed on the way:** icon sizes were ignored everywhere (DECISIONS 16), and the SAO half of the dev kit
@@ -99,7 +99,7 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
     open or no class matches); Cancel draft.
   - Open: move the end date; Close with "N students still have forms left"; Cancel while nothing is submitted.
   - Closed: read-only; the report snapshot was frozen at close.
-  - Current semester picker. The sidebar pill and the whole admin layout refresh after every change.
+  - Current semester picker. The active-period badge and the whole admin layout refresh after every change.
 - **Migration `20261205000007_periods.sql`:** `create_period`, `update_period`, `ensure_semester`,
   `set_current_semester`, `period_class_count`, `admin_check`. Open / close / cancel / snapshot were already in
   Phase 1's rules.
@@ -234,6 +234,13 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   table, view and sequence, now and for later ones. The PGlite stub now behaves like a new project, and a test
   checks the grants and runs a function as service_role. Applied live; the seed (sample colleges) loaded.
 - Still to do: the first SAO account and the live e2e run.
+
+## SAO shell rearranged — 2026-12-06
+- **Sidebar:** destinations in groups (Dashboard; Data: Imports, Records; Evaluation: Evaluation Periods,
+  Progress; Results: Results, Reports; Support: Problem Reports, Settings), from `SAO_NAV_GROUPS` in
+  `src/components/sao/nav.ts`. At the bottom: the signed-in SAO (links to Settings) and Sign out.
+- **Top bar:** the active period and its status (`PeriodBadge`, links to Evaluation Periods), from
+  `AdminTopBar`. `activePeriod()` is wrapped in React `cache()` so it runs once per request.
 
 ## All 10 phases built. Waiting on Supabase
 - Create the project, put its keys in `.env.local`, `pnpm supabase db reset`, `pnpm db:types`.

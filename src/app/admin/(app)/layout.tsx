@@ -1,17 +1,16 @@
 import { Sidebar } from "@/components/sao/Sidebar";
 import { requireAdmin } from "@/lib/auth/admin";
-import { activePeriod } from "@/modules/periods/active";
+import { signOut } from "../(signin)/actions";
 
 /**
- * The signed-in SAO shell (dashboard/code.html): 240px sidebar with the active-period pill, page on the right.
+ * The signed-in SAO shell: 240px sidebar (grouped pages, the signed-in SAO and Sign out), page on the right.
  * requireAdmin() here keeps every page behind the gate; pages and actions still call it themselves.
  */
 export default async function AdminShellLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
-  const period = await activePeriod();
+  const admin = await requireAdmin();
   return (
     <div className="flex min-h-dvh">
-      <Sidebar period={period} />
+      <Sidebar admin={{ name: admin.displayName, title: admin.title }} signOut={signOut} />
       <div className="flex min-w-0 flex-1 flex-col">{children}</div>
     </div>
   );
