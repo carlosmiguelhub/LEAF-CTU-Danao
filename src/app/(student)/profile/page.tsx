@@ -4,6 +4,7 @@ import { AppBar } from "@/components/student/AppBar";
 import { BottomNav } from "@/components/student/BottomNav";
 import { Card } from "@/components/student/Card";
 import { StudentFrame } from "@/components/student/StudentFrame";
+import { Icon } from "@/components/ui/Icon";
 import { currentSections, requireStudent } from "@/lib/auth/student";
 import { readTurnstile } from "@/lib/auth/turnstile";
 import { ChangePasswordForm } from "../_forms/ChangePasswordForm";
@@ -48,6 +49,20 @@ export default async function ProfilePage() {
             Something wrong here? Use Report a Problem so the SAO can fix your record.
           </p>
         </Card>
+
+        <Link
+          href="/receipt"
+          className="flex items-center gap-gutter-md rounded-md border border-outline-variant/60 bg-surface-container-low p-gutter-lg hover:bg-surface-container"
+        >
+          <Icon name="receipt_long" className="text-[24px] text-primary" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-title text-title-md text-on-surface">Completion receipt</span>
+            <span className="font-body text-body-sm text-on-surface-variant">
+              Proof for the SAO once every form is submitted
+            </span>
+          </span>
+          <Icon name="chevron_right" className="text-[24px] text-on-surface-variant" />
+        </Link>
 
         <Card as="section">
           <h2 className="font-title text-title-md text-on-surface">Change password</h2>

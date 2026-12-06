@@ -60,6 +60,7 @@ Only the service role (server code) reads or writes.
 | `student_set_not_mine(student, class, bool)` | Mark / restore "not my class" |
 | `student_my_forms(student)` | My forms: the open period's classes with status and answered count. No scores |
 | `student_form_state(student, class)` | One open form: status, own draft answers and comment (none once submitted), class details |
+| `student_receipt(student)` | The completion receipt: the student's latest started period, each class's status, submitted response id and time. No scores |
 | `submit_problem_report(student, typed, page, message, category, ip_key)` | Report a problem; refuses a 6th in an hour per device or student |
 | `set_problem_report_solved(report, solved, actor)` | Mark solved / open again (logged) |
 | `period_progress_rows(period)` | Per student per section: forms due, submitted, started, not mine, activated. No scores |

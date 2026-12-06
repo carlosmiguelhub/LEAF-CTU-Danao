@@ -184,3 +184,15 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     with 1 or 2 forms shows no means in the per-class table (its forms still count in the instructor's result).
     The consolidated report still lists every instructor with forms, as the spec requires: with 1 or 2 forms
     those part means are close to one student's ratings, but per part, not per answer. The SAO may raise the 3.
+71. **Completion receipt** (docs/plans/completion-receipt.md; refines SPEC "Done: Nothing to print"). A student
+    who has submitted every form that counts ("not my class" doesn't) gets `/receipt`: name, Student ID,
+    section, the period, each class with its submission time, and a code `LEAF-XXXX-XXXX`. Only then can they
+    print it or download it as a PDF (`/receipt/pdf` sends anyone else back to `/receipt`). Before that, the page
+    is a checklist with no code. The receipt covers the student's latest period that has started (open or closed),
+    so it still works at clearance time after the period closes. Never a score or an answer.
+72. **The receipt code is recomputed, not stored**: the first 40 bits of HMAC-SHA256(`RECEIPT_SECRET`,
+    period:student:sorted submitted response ids), Crockford base32. The SAO checks it at `/admin/receipts`
+    (Student ID + code: matches / does not match / not complete now) or reads it in the Records student drawer.
+    A form voided after the receipt changes the code, so the old screenshot stops matching. Each check is
+    audit-logged (`receipt.check`). No lockout on checks: only signed-in SAO (with 2FA) can make them, and each
+    needs the Student ID too. The PDF letterhead is text, like the reports (react-pdf can't read the webp seal).

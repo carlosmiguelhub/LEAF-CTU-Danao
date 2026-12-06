@@ -3,6 +3,7 @@ import { Badge } from "@/components/sao/Badge";
 import { DataTable } from "@/components/sao/DataTable";
 import { Drawer } from "@/components/sao/Drawer";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { type Receipt, studentReceipt } from "@/modules/receipts/server";
 import { recordsHref } from "@/modules/records/params";
 import {
   type StudentClass,
@@ -85,8 +86,10 @@ export async function StudentsTab({ c }: { c: Ctx }) {
 async function StudentDrawer({ c }: { c: Ctx }) {
   const target = drawerTarget(c.p.edit);
   if (target === null) return null;
-  const [item, classes] =
-    target === "new" ? [null, []] : await Promise.all([getStudent(target, c.semester), studentClasses(target)]);
+  const [item, classes, receipt] =
+    target === "new"
+      ? [null, [], null]
+      : await Promise.all([getStudent(target, c.semester), studentClasses(target), studentReceipt(target)]);
   if (target !== "new" && !item) return <GoneDrawer c={c} />;
   const back = recordsHref(c.p);
   const submitted = classes.flatMap((k) => k.forms).filter((f) => f.status === "submitted").length;
@@ -167,6 +170,10 @@ async function StudentDrawer({ c }: { c: Ctx }) {
             )}
           </DrawerSection>
 
+          <DrawerSection title="Completion receipt">
+            <Completion receipt={receipt} />
+          </DrawerSection>
+
           <DrawerSection title="Classes and forms">
             {classes.length === 0 ? (
               <p className="font-body text-body-sm text-ink-2">No classes in any term.</p>
@@ -193,6 +200,31 @@ async function StudentDrawer({ c }: { c: Ctx }) {
         </>
       )}
     </Drawer>
+  );
+}
+
+/** Whether the student finished their latest evaluation, and the code their receipt shows (/admin/receipts). */
+function Completion({ receipt }: { receipt: Receipt | null }) {
+  if (!receipt) return <p className="font-body text-body-sm text-ink-2">No class in an evaluation that has started.</p>;
+  if (!receipt.complete)
+    return (
+      <p className="font-body text-body-sm text-ink-2">
+        {receipt.periodLabel}: {receipt.done} of {receipt.total} forms submitted, so no receipt yet.
+      </p>
+    );
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="font-body text-body-sm text-ink">
+        {receipt.periodLabel}: all {receipt.total} {receipt.total === 1 ? "form" : "forms"} submitted.
+      </p>
+      {receipt.code ? (
+        <p className="font-body text-body-sm text-ink-2">
+          Receipt code <span className="font-mono text-mono-md text-ink">{receipt.code}</span>
+        </p>
+      ) : (
+        <p className="font-body text-body-sm text-ink-2">Receipt codes are off: RECEIPT_SECRET is not set.</p>
+      )}
+    </div>
   );
 }
 

@@ -37,7 +37,11 @@ const classes = ({ variant = "filled", block, large, className }: Omit<Common, "
 
 /** M3 pill button (button-primary). Renders a Link when href is given. */
 export function PillButton(
-  props: Common & ({ href: string } | (React.ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })),
+  props: Common &
+    (
+      | { href: string; /** A file to download (a route handler): a plain link, no prefetch. */ download?: boolean }
+      | (React.ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
+    ),
 ) {
   const { variant, icon, block, large, className, children, ...rest } = props;
   const cls = classes({ variant, block, large, className });
@@ -47,6 +51,13 @@ export function PillButton(
       <span>{children}</span>
     </>
   );
+  if ("href" in rest && rest.href !== undefined && "download" in rest && rest.download) {
+    return (
+      <a href={rest.href} download className={cls}>
+        {inner}
+      </a>
+    );
+  }
   if ("href" in rest && rest.href !== undefined) {
     return (
       <Link href={rest.href} className={cls}>

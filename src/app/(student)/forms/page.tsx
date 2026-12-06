@@ -167,7 +167,10 @@ function AllDone({ total }: { total: number }) {
       <h2 className="font-title text-title-lg">
         {total === 1 ? "Your form is done." : `All ${total} forms done.`} Thank you!
       </h2>
-      <p className="font-body text-body-md">Nothing to print. You can close LEAF.</p>
+      <p className="font-body text-body-md">Your receipt is ready: show it at the SAO if they ask.</p>
+      <PillButton href="/receipt" icon="receipt_long" large>
+        View my receipt
+      </PillButton>
       <Link href="/profile" className="font-label text-label-lg underline">
         Log out
       </Link>

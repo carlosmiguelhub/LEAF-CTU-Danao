@@ -18,7 +18,8 @@ Stop a running command with **Ctrl + C**.
      ```
 
    Never commit `.env.local` or share the secret key. Keep `BIRTHDATE_PEPPER` the same once students are
-   imported: if it changes, no student's birthdate will match.
+   imported: if it changes, no student's birthdate will match. Keep `RECEIPT_SECRET` the same too: if it
+   changes, receipts students already have stop matching at the SAO's check.
 
 ## Run the site
 

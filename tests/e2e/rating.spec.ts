@@ -179,6 +179,16 @@ test.describe("with a real Supabase", () => {
     await signIn(page, studentId);
     await expect(page.getByText("0 of 1 forms done")).toBeVisible();
 
+    // No receipt, Print or PDF until every form is submitted, even by typing the PDF's address.
+    await page.goto("/receipt");
+    await expect(page.getByRole("heading", { name: "Not complete yet" })).toBeVisible();
+    await expect(page.getByText("0 of 1 forms submitted")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Print" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Download PDF" })).toHaveCount(0);
+    const early = await page.request.get("/receipt/pdf", { maxRedirects: 0 });
+    expect(early.status()).toBe(307);
+    expect(early.headers().location).toMatch(/\/receipt$/);
+
     await page.getByRole("link", { name: "Continue: E2E 101" }).click();
     await expect(page.getByText("Step 1 of 4 · Part I")).toBeVisible();
     for (const part of ["I", "II", "III"]) {
@@ -205,8 +215,20 @@ test.describe("with a real Supabase", () => {
     await page.getByRole("button", { name: "Submit" }).click();
     await expect(page).toHaveURL(/\/done$/);
     await expect(page.getByRole("heading", { name: "All done. Thank you!" })).toBeVisible();
-    await expect(page.getByText("Nothing to print")).toBeVisible();
+    await expect(page.getByText("Your receipt is ready on your phone.")).toBeVisible();
     await expect(page.getByText(/\d\.\d\d/)).toHaveCount(0); // never a score
+
+    // Every form submitted: the receipt, with its code, Print and the PDF.
+    await page.getByRole("link", { name: "View my receipt" }).click();
+    await expect(page.getByRole("heading", { name: "Evaluation complete" })).toBeVisible();
+    await expect(page.getByText("1 of 1 forms submitted")).toBeVisible();
+    await expect(page.getByLabel("Receipt code")).toHaveText(/^LEAF-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
+    await expect(page.getByText(/\d\.\d\d/)).toHaveCount(0);
+    const pdf = await page.request.get("/receipt/pdf", { maxRedirects: 0 });
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()["content-type"]).toBe("application/pdf");
+    expect(pdf.headers()["content-disposition"]).toContain(`LEAF-receipt-${studentId}-`);
 
     await page.goto("/forms");
     await expect(page.getByText("Your form is done. Thank you!")).toBeVisible();

@@ -9,7 +9,10 @@ import { progress } from "@/modules/forms/summary";
 
 export const metadata: Metadata = { title: "Submitted" };
 
-/** After Submit (submitted/code.html, with a small SVG instead of the embedded image). No score, ever. */
+/**
+ * After Submit (submitted/code.html, with a small SVG instead of the embedded image). No score, ever. Once every form
+ * is submitted it leads to the receipt (/receipt).
+ */
 export default async function DonePage({ params }: { params: Promise<{ classId: string }> }) {
   const student = await requireStudent();
   const { classId: raw } = await params;
@@ -29,7 +32,8 @@ export default async function DonePage({ params }: { params: Promise<{ classId: 
           {allDone ? "All done. Thank you!" : "Submitted"}
         </h1>
         <p className="font-body text-body-lg text-on-surface-variant">
-          {card.courseCode} · {card.instructor}. Nothing to print.
+          {card.courseCode} · {card.instructor}.{" "}
+          {allDone ? "Your receipt is ready on your phone." : "You get your receipt once every form is submitted."}
         </p>
       </div>
       <div className="flex w-full flex-col gap-gutter-sm">
@@ -49,9 +53,14 @@ export default async function DonePage({ params }: { params: Promise<{ classId: 
             </PillButton>
           </>
         ) : (
-          <PillButton href="/forms" block large>
-            Back to My Forms
-          </PillButton>
+          <>
+            <PillButton href="/receipt" block large icon="receipt_long">
+              View my receipt
+            </PillButton>
+            <PillButton href="/forms" variant="text" block>
+              Back to My Forms
+            </PillButton>
+          </>
         )}
       </div>
     </StudentFrame>

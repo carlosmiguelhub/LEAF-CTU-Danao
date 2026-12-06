@@ -88,6 +88,9 @@ src/app/admin/(signin)  SAO sign-in steps (no shell)
 src/app/admin/(app)     SAO pages behind requireAdmin(), with sidebar (grouped nav in
                         components/sao/nav.ts, admin + Sign out at the bottom);
                         start each page with <AdminTopBar/> (shows the active period)
+src/app/(student)/receipt  completion receipt (+ /receipt/pdf): only once every form is
+                        submitted; code = HMAC(RECEIPT_SECRET), checked at /admin/receipts
+                        (src/modules/receipts, DECISIONS 71-72)
 src/lib/auth            requireAdmin(), sign-in rules, lockouts, idle cookie
 src/app/dev/kit         component gallery (both themes); /dev/rating previews the rating form;
                         /dev/report shows the two PDFs with made-up data

@@ -68,6 +68,7 @@ jobs:
               `STUDENT_SESSION_SECRET=${rand()}`,
               `ADMIN_SESSION_SECRET=${rand()}`,
               `BIRTHDATE_PEPPER=${rand()}`,
+              `RECEIPT_SECRET=${rand()}`,
               `CRON_SECRET=${rand()}`,
               "TURNSTILE_SITE_KEY=placeholder",
               "TURNSTILE_SECRET_KEY=placeholder",

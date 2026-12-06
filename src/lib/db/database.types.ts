@@ -1228,6 +1228,7 @@ export type Database = {
           period_id: number
         }[]
       }
+      student_receipt: { Args: { p_student: number }; Returns: Json }
       student_response: {
         Args: { p_class: number; p_student: number }
         Returns: string

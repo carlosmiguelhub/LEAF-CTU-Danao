@@ -242,6 +242,29 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - **Top bar:** the active period and its status (`PeriodBadge`, links to Evaluation Periods), from
   `AdminTopBar`. `activePeriod()` is wrapped in React `cache()` so it runs once per request.
 
+## Completion receipt — 2026-12-06
+- **Student:** `/receipt` (from the Done screen, My Forms when all done, and Profile).
+  - Shows name, Student ID, section, the period, each class with its submission time, and a code
+    `LEAF-XXXX-XXXX`.
+  - Print and Download PDF appear only when every form that counts is submitted. Before that the page is a
+    checklist with no code.
+  - `/receipt/pdf` (A5, react-pdf) sends anyone not finished back to `/receipt`.
+  - The Done screen no longer says "Nothing to print".
+- **SAO:**
+  - "Check a Receipt" (`/admin/receipts`, sidebar > Support) takes the Student ID and code and answers matches,
+    does not match, or not complete now; each check is audit-logged (`receipt.check`).
+  - The Records student drawer shows the completion line and code.
+- **Code:** HMAC-SHA256(`RECEIPT_SECRET`, period:student:submitted response ids), recomputed, never stored; a void
+  changes it. New env var `RECEIPT_SECRET` (in `.env.example`, CI and the local `.env.local`).
+- **Migration `20261206000013_student_receipt.sql`:** `student_receipt(student)`, which works after the period
+  closes. No scores.
+- **Tests:**
+  - 21 unit tests (code, parse, view rules 0/1/4 of 5, not-my-class, void, the SAO verdicts, the PDF text);
+  - 6 PGlite tests;
+  - e2e in rating.spec: no receipt, Print or PDF before the form is submitted (the PDF address redirects),
+    then the receipt, its code and the PDF after.
+- **To apply on the test project:** `pnpm supabase db push --remote` (migration 13).
+
 ## All 10 phases built. Waiting on Supabase
 - Create the project, put its keys in `.env.local`, `pnpm supabase db reset`, `pnpm db:types`.
 - Create the first two SAO accounts (`pnpm admin:create`), then run the live e2e tests (they skip until then).

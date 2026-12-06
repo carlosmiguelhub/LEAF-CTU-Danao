@@ -103,7 +103,7 @@ Plus the SAO sign-in screens: login, set up authenticator, verify code, new pass
 | 1 | Sign in / First sign-in | Student ID + password; first time or forgot password: ID + birthdate, confirm name and section, privacy consent, set password |
 | 2 | My forms | Classes to rate grouped by instructor, status per subject, closing time, progress bar, Continue |
 | 3 | Rating form | Part I, II, III, Review, comment, Submit; autosave; "not my class" |
-| 4 | Done | All forms submitted confirmation |
+| 4 | Done | All forms submitted confirmation, then the completion receipt (DECISIONS 71) |
 | 5 | Report a problem | Short note to the SAO from any student page |
 | 6 | Privacy notice | Public page, also shown at first sign-in |
 
@@ -124,7 +124,7 @@ A SAST round runs in seven steps, all from the SAO's console, with students rati
 - **My forms:** classes grouped by instructor, status per subject (Not started / In progress / Done), closing time in Philippine time, a bottom bar with "3 of 5 forms done", minutes left and a Continue button.
 - **Rating form:** one screen per part (I Management, II Performance, III Personality), then Review. 1-5 buttons with short scale words, autosave on every tap (queued, one request at a time, retried), optional comment, then Submit. Submitted forms are locked.
 - **Not my class:** a student can remove a wrongly loaded class from their list while it is open and unsubmitted, and put it back. Progress shows how many marked each class.
-- **Done:** "Submitted. Nothing to print."
+- **Done:** "Submitted." Once every form is submitted, a completion receipt the student can show, download as a PDF or print (DECISIONS 71). Nothing *has* to be printed.
 - **Report a problem:** on every student page and the sign-in pages; a short note to the SAO with the page it came from, max 5 an hour. The SAO reads and marks them solved on Records > Problem reports.
 
 ### Records (SAO)

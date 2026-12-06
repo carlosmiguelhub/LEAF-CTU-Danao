@@ -32,6 +32,7 @@ export const SAO_NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
   {
     label: "Support",
     items: [
+      { href: "/admin/receipts", label: "Check a Receipt", icon: "verified_user" },
       { href: "/admin/problem-reports", label: "Problem Reports", icon: "report_problem" },
       { href: "/admin/settings", label: "Settings", icon: "settings" },
     ],
