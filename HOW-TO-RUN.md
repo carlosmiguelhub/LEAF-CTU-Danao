@@ -36,6 +36,22 @@ Wait for `Ready`, then open:
 | http://localhost:3000/dev/rating | Rating form preview (only while `pnpm dev` runs) |
 | http://localhost:3000/dev/report | Sample PDF reports (only while `pnpm dev` runs) |
 
+### On your phone (same Wi-Fi)
+
+1. Find this computer's Wi-Fi address: run `ipconfig` and look under **Wireless LAN adapter Wi-Fi** →
+   **IPv4 Address**, e.g. `192.168.1.90`.
+2. Put it in `.env.local` as `DEV_ORIGINS=192.168.1.90` (comma-separate several), then restart `pnpm dev`.
+   Without it the page loads on the phone but no button works.
+3. On the phone, open `http://192.168.1.90:3000`.
+
+If the phone can't connect:
+- Set the Wi-Fi network to **Private** in Windows (**Settings → Network & internet → Wi-Fi →** your
+  network), or allow Node.js through Windows Firewall when it asks.
+- Turn off any VPN on the computer.
+
+Over plain `http://` the phone can use the app but can't **install** it or use it **offline**. Phones only
+allow that over `https://`, so it needs the deployed site.
+
 ### The production version
 
 This is how the live site runs. Offline mode only works here.

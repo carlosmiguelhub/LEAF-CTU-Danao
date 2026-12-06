@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // `pnpm dev` only: other hostnames allowed to load dev scripts, e.g. this PC's Wi-Fi IP for testing on a
+  // phone. Comma-separated in DEV_ORIGINS (.env.local). Without it the page loads but nothing on it works.
+  allowedDevOrigins: (process.env.DEV_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
   experimental: {
     // Imports send up to 10,000 checked rows (~2 MB) to a server action. Vercel caps bodies at 4.5 MB.
     serverActions: { bodySizeLimit: "4mb" },
