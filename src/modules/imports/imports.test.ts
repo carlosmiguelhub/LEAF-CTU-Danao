@@ -125,7 +125,7 @@ describe("validateSheet", () => {
   });
 
   it("irregular class lists", () => {
-    const r = validateSheet("enrolments", fixture("enrolments.csv"));
+    const r = validateSheet("enrolments", fixture("irregular-class-lists.csv"));
     expect(errorsOf(r.rows)).toEqual({ 4: ["Student ID must be 7 digits"] });
     expect(dataOf(r.rows)[1]).toMatchObject({ instructor_last_name: "Reyes", section: { shift: "Night" } });
   });
