@@ -19,7 +19,11 @@ export async function GET(request: Request) {
   const detail = await getInstructorDetail(period.id, id);
   if (!detail) return new Response("This instructor had no class in the period.", { status: 404 });
   if (!detail.result) return new Response("This instructor has no counted forms in the period.", { status: 404 });
-  const pdf = await renderInstructorReport({ detail, semester: period.label, generated: formatDateTime(new Date()) });
+  const pdf = await renderInstructorReport({
+    detail,
+    semester: period.reportLabel,
+    generated: formatDateTime(new Date()),
+  });
   await audit(admin.userId, "report.download", `period ${period.id} · instructor ${id}`, {
     kind: "instructor",
     period: period.id,

@@ -2,18 +2,19 @@ import { Document, Page, Text, View, renderToBuffer } from "@react-pdf/renderer"
 import { type InstructorRow, byName } from "@/modules/results/table";
 import { REPORT_LAYOUT, paginateReport } from "@/modules/results/report";
 import { showMean } from "@/modules/sast/scoring";
-import { LONG_BOND, Letterhead, PDF_COLOURS, SAST_TITLE, TitleBlock, base } from "./pdf-common";
+import { LONG_BOND, Letterhead, PDF_COLOURS, ReportFooter, SAST_TITLE, TitleBlock, base } from "./pdf-common";
 import { pdfText } from "./text";
 
 /**
- * The per-college SAST Consolidated Report (docs/SPEC.md > Consolidated report): one row per instructor with
- * counted forms, alphabetical, numbered; Management, Performance, Personality and Overall, mean and VD each;
- * flagged rows yellow. Pages are laid out by paginateReport, so every row has a fixed height.
+ * The per-college SAST Consolidated Report (docs/SPEC.md > Consolidated report), laid out like the SAO's printed
+ * report (docs/templates/SAST-CONSOLIDATED-REPORT-TEMPLATE.md): one row per instructor with counted forms,
+ * alphabetical, numbered; Management, Performance, Personality and Overall, mean and VD each; the Overall VD cell
+ * yellow when it is S or lower. Pages are laid out by paginateReport, so every row has a fixed height.
  */
 
 export type CollegeReportData = {
   college: { code: string; name: string };
-  /** "First Semester, SY 2026-2027" */
+  /** "2026-2027 (1st Semester)": reportSemesterLabel. */
   semester: string;
   /** The college's instructors with counted forms, any order. */
   rows: readonly InstructorRow[];
@@ -21,10 +22,12 @@ export type CollegeReportData = {
   generated: string;
 };
 
-const ROW_H = 12.25;
-const HEAD_H = 26;
-const W = { no: 24, name: 180, mean: 46, vd: 38 };
+const ROW_H = 11.5;
+const HEAD_ROW_H = 11;
+/** Column widths in points, as on the SAO's report; they add up to the 540-point text width. */
+const W = { no: 35, name: 187, mean: 43.5, vd: 36 };
 const GROUPS = ["MANAGEMENT", "PERFORMANCE", "PERSONALITY", "OVERALL"] as const;
+const LINE = { width: 0.5, color: PDF_COLOURS.ink };
 
 /**
  * Name size: 8 pt, smaller for long names (Helvetica capitals average about 0.68 em), never under 6 pt; a name
@@ -38,50 +41,51 @@ const ONE_LINE = { maxLines: 1 } as Record<never, never>;
 
 const cell = (width: number, last = false) => ({
   width,
-  borderRightWidth: last ? 0 : 0.5,
-  borderRightColor: PDF_COLOURS.rule,
+  borderRightWidth: last ? 0 : LINE.width,
+  borderRightColor: LINE.color,
   justifyContent: "center" as const,
   paddingHorizontal: 3,
 });
+
+const head = { fontFamily: "Courier-Bold", fontSize: 7 };
 
 function TableHead() {
   return (
     <View
       style={{
         flexDirection: "row",
-        height: HEAD_H,
-        backgroundColor: PDF_COLOURS.head,
-        borderWidth: 0.5,
-        borderColor: PDF_COLOURS.rule,
-        fontFamily: "Helvetica-Bold",
-        fontSize: 7.5,
+        height: HEAD_ROW_H * 2,
+        borderWidth: LINE.width,
+        borderColor: LINE.color,
+        ...head,
       }}
     >
-      <View style={{ ...cell(W.no), alignItems: "center" }}>
-        <Text>NO.</Text>
+      <View style={{ ...cell(W.no), justifyContent: "flex-start", paddingTop: 1 }}>
+        <Text>Ref.</Text>
+        <Text>No.</Text>
       </View>
-      <View style={cell(W.name)}>
-        <Text>NAME OF INSTRUCTOR</Text>
+      <View style={{ ...cell(W.name), alignItems: "center" }}>
+        <Text>Names of Instructors</Text>
       </View>
       {GROUPS.map((g, i) => (
         <View
           key={g}
-          style={{ width: W.mean + W.vd, borderRightWidth: i === 3 ? 0 : 0.5, borderColor: PDF_COLOURS.rule }}
+          style={{ width: W.mean + W.vd, borderRightWidth: i === 3 ? 0 : LINE.width, borderColor: LINE.color }}
         >
           <View
             style={{
-              height: 13,
+              height: HEAD_ROW_H,
               alignItems: "center",
               justifyContent: "center",
-              borderBottomWidth: 0.5,
-              borderColor: PDF_COLOURS.rule,
+              borderBottomWidth: LINE.width,
+              borderColor: LINE.color,
             }}
           >
             <Text>{g}</Text>
           </View>
-          <View style={{ height: 12.5, flexDirection: "row" }}>
+          <View style={{ height: HEAD_ROW_H - LINE.width, flexDirection: "row" }}>
             <View style={{ ...cell(W.mean), alignItems: "center" }}>
-              <Text>MEAN</Text>
+              <Text>Mean</Text>
             </View>
             <View style={{ ...cell(W.vd, true), alignItems: "center" }}>
               <Text>VD</Text>
@@ -100,15 +104,14 @@ function Row({ no, row }: { no: number; row: InstructorRow }) {
       style={{
         flexDirection: "row",
         height: ROW_H,
-        borderLeftWidth: 0.5,
-        borderRightWidth: 0.5,
-        borderBottomWidth: 0.5,
-        borderColor: PDF_COLOURS.rule,
-        backgroundColor: row.result.flagged ? PDF_COLOURS.flag : undefined,
+        borderLeftWidth: LINE.width,
+        borderRightWidth: LINE.width,
+        borderBottomWidth: LINE.width,
+        borderColor: LINE.color,
         fontSize: 8,
       }}
     >
-      <View style={{ ...cell(W.no), alignItems: "flex-end" }}>
+      <View style={{ ...cell(W.no), alignItems: "center" }}>
         <Text style={base.num}>{no}</Text>
       </View>
       <View style={cell(W.name)}>
@@ -117,10 +120,16 @@ function Row({ no, row }: { no: number; row: InstructorRow }) {
       {scores.map((s, i) => (
         <View key={i} style={{ flexDirection: "row" }}>
           <View style={{ ...cell(W.mean), alignItems: "center" }}>
-            <Text style={[base.num, i === 3 ? { fontFamily: "Courier-Bold" } : {}]}>{showMean(s.mean)}</Text>
+            <Text style={base.num}>{showMean(s.mean)}</Text>
           </View>
-          <View style={{ ...cell(W.vd, i === 3), alignItems: "center" }}>
-            <Text style={[base.num, i === 3 ? { fontFamily: "Courier-Bold" } : {}]}>{s.vd}</Text>
+          <View
+            style={{
+              ...cell(W.vd, i === 3),
+              alignItems: "center",
+              backgroundColor: i === 3 && row.result.flagged ? PDF_COLOURS.flag : undefined,
+            }}
+          >
+            <Text style={base.num}>{s.vd}</Text>
           </View>
         </View>
       ))}
@@ -137,7 +146,7 @@ const SIGNERS = [
 /** Legend and the three signatures: exactly REPORT_LAYOUT.signatureRows rows tall. */
 function Signatures() {
   return (
-    <View style={{ height: REPORT_LAYOUT.signatureRows * ROW_H, paddingTop: 6 }}>
+    <View style={{ height: REPORT_LAYOUT.signatureRows * ROW_H, paddingTop: 5 }}>
       <Text style={{ fontSize: 7, color: PDF_COLOURS.muted }}>
         VD: O Outstanding (4.20-5.00) · VS Very Satisfactory (3.40-4.19) · S Satisfactory (2.60-3.39) · F Fair
         (1.80-2.59) · U Unsatisfactory (1.00-1.79). Highlighted: Overall S or lower.
@@ -168,10 +177,10 @@ export function CollegeReport({ college, semester, rows, generated }: CollegeRep
               <Letterhead />
               <TitleBlock
                 lines={[
-                  { text: pdfText(college.name.toUpperCase()), bold: true },
-                  { text: SAST_TITLE, bold: true },
-                  { text: "CONSOLIDATED REPORT", bold: true },
-                  { text: semester },
+                  { text: pdfText(college.name.toUpperCase()), bold: true, size: 16 },
+                  { text: SAST_TITLE, bold: true, size: 9 },
+                  { text: "CONSOLIDATED REPORT", bold: true, size: 9 },
+                  { text: semester, bold: true, size: 9 },
                 ]}
               />
             </>
@@ -181,14 +190,7 @@ export function CollegeReport({ college, semester, rows, generated }: CollegeRep
             <Row key={row.instructorId} no={p.start + k + 1} row={row} />
           ))}
           {p.signature && <Signatures />}
-          <View style={base.footer} fixed>
-            <Text>
-              {title} · generated {generated}
-            </Text>
-            <Text>
-              Page {i + 1} of {pages.length}
-            </Text>
-          </View>
+          <ReportFooter text={`${title} · generated ${generated}`} />
         </Page>
       ))}
     </Document>

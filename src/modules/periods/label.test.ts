@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { type PeriodSummary, pickActivePeriod, semesterLabel } from "./label";
+import { type PeriodSummary, pickActivePeriod, reportSemesterLabel, semesterLabel } from "./label";
 
 describe("semesterLabel", () => {
   it("names the term and school year", () => {
     expect(semesterLabel("1st", "2026-2027")).toBe("First Semester, SY 2026-2027");
     expect(semesterLabel("2nd", "2026-2027")).toBe("Second Semester, SY 2026-2027");
     expect(semesterLabel("summer", "2026-2027")).toBe("Summer, SY 2026-2027");
+  });
+
+  it("writes it the SAO's way on printed reports", () => {
+    expect(reportSemesterLabel("1st", "2025-2026")).toBe("2025-2026 (1st Semester)");
+    expect(reportSemesterLabel("2nd", "2025-2026")).toBe("2025-2026 (2nd Semester)");
+    expect(reportSemesterLabel("summer", "2025-2026")).toBe("2025-2026 (Summer)");
   });
 });
 

@@ -26,7 +26,7 @@ const row = (i: number): InstructorRow => ({
 
 export async function GET(request: Request) {
   if (process.env.NODE_ENV === "production") return new Response("Not found", { status: 404 });
-  const semester = "First Semester, SY 2026-2027 (SAMPLE)";
+  const semester = "2026-2027 (1st Semester) SAMPLE";
   const generated = "sample data";
   const kind = new URL(request.url).searchParams.get("kind");
   const pdf =

@@ -3,7 +3,7 @@ import { percent } from "@/modules/progress/summary";
 import { type InstructorDetail, MIN_FORMS_FOR_DETAIL } from "@/modules/results/detail";
 import { PARTS } from "@/modules/sast/instrument";
 import { isFlagged, showMean, vdLabel } from "@/modules/sast/scoring";
-import { LONG_BOND, Letterhead, PDF_COLOURS, SAST_TITLE, TitleBlock, base } from "./pdf-common";
+import { LONG_BOND, Letterhead, PDF_COLOURS, ReportFooter, SAST_TITLE, TitleBlock, base } from "./pdf-common";
 import { pdfText } from "./text";
 
 /**
@@ -51,6 +51,25 @@ function Cell({
   return (
     <View style={{ ...s.td, width: w, alignItems: num ? "center" : "flex-start" }}>
       <Text style={font}>{children}</Text>
+    </View>
+  );
+}
+
+type ItemMean = InstructorReportData["detail"]["items"][number];
+
+function ItemRow({ it }: { it: ItemMean }) {
+  return (
+    <View style={[s.tr, isFlagged(it.mean) ? { backgroundColor: PDF_COLOURS.flag } : {}]} wrap={false}>
+      <Cell w="6%" num>
+        {it.no}
+      </Cell>
+      <Cell w="72%">{pdfText(it.text)}</Cell>
+      <Cell w="12%" num>
+        {showMean(it.mean)}
+      </Cell>
+      <Cell w="10%" num>
+        {it.vd}
+      </Cell>
     </View>
   );
 }
@@ -195,35 +214,25 @@ export function InstructorReport({ detail, semester, generated }: InstructorRepo
                       VD
                     </Cell>
                   </Head>
-                  {PARTS.map((part) => (
-                    <View key={part.no}>
-                      <View style={[s.tr, { backgroundColor: PDF_COLOURS.head }]} wrap={false}>
-                        <Cell w="100%" bold>
-                          {part.roman}. {part.title}
-                        </Cell>
-                      </View>
-                      {items
-                        .filter((it) => it.part === part.no)
-                        .map((it) => (
-                          <View
-                            key={it.no}
-                            style={[s.tr, isFlagged(it.mean) ? { backgroundColor: PDF_COLOURS.flag } : {}]}
-                            wrap={false}
-                          >
-                            <Cell w="6%" num>
-                              {it.no}
-                            </Cell>
-                            <Cell w="72%">{pdfText(it.text)}</Cell>
-                            <Cell w="12%" num>
-                              {showMean(it.mean)}
-                            </Cell>
-                            <Cell w="10%" num>
-                              {it.vd}
+                  {PARTS.map((part) => {
+                    const [first, ...rest] = items.filter((it) => it.part === part.no);
+                    return (
+                      <View key={part.no}>
+                        {/* The part's heading never sits alone at the foot of a page: it goes with its first item. */}
+                        <View wrap={false}>
+                          <View style={[s.tr, { backgroundColor: PDF_COLOURS.head }]}>
+                            <Cell w="100%" bold>
+                              {part.roman}. {part.title}
                             </Cell>
                           </View>
+                          {first && <ItemRow it={first} />}
+                        </View>
+                        {rest.map((it) => (
+                          <ItemRow key={it.no} it={it} />
                         ))}
-                    </View>
-                  ))}
+                      </View>
+                    );
+                  })}
                 </View>
 
                 <Text style={s.h2}>Comments and suggestions ({comments.length})</Text>
@@ -248,12 +257,7 @@ export function InstructorReport({ detail, semester, generated }: InstructorRepo
           </>
         )}
 
-        <View style={base.footer} fixed>
-          <Text>
-            {footer} · generated {generated}
-          </Text>
-          <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
-        </View>
+        <ReportFooter text={`${footer} · generated ${generated}`} />
       </Page>
     </Document>
   );

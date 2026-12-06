@@ -255,7 +255,7 @@ Overall is VS, so this instructor is not flagged, even though Personality is S.
 
 - **Screen (Results, SAST):** one row per instructor, alphabetical: No., name (`LAST, FIRST M.`), Management, Performance, Personality, Overall (mean + VD each), and forms counted. Filters in the URL: department, show everyone or flagged only, order (name, overall high, overall low), name search. Rows fold into cards on phones.
 - **Instructor page:** their row, then per class means, per item means (1-30), and comments without names in random order.
-- **PDF per college:** long bond (8.5 x 13 in), letterhead on page 1 only, title block (college, "STUDENTS' ASSESSMENT SURVEY FOR TEACHERS (SAST)", "CONSOLIDATED REPORT", semester), 56 rows on page 1, Courier numbers, signature block (Prepared by: SAST Focal Person; Checked and Verified: Dean, Student Affairs and Services; Certified Proper and In Order: Campus Director) kept with the last rows.
+- **PDF per college:** laid out like the SAO's printed report (docs/templates/SAST-CONSOLIDATED-REPORT-TEMPLATE.md). Long bond (8.5 x 13 in); the CTU Danao letterhead on page 1 only (CTU seal left, Bagong Pilipinas right, address and SAO contacts, STUDENT AFFAIRS OFFICE); the rankings strip at the foot of every page; title block (college in large type, "STUDENTS' ASSESSMENT SURVEY FOR TEACHERS (SAST)", "CONSOLIDATED REPORT", "2025-2026 (2nd Semester)"); columns Ref. No., Names of Instructors, then Mean and VD per part and Overall; only the Overall VD cell highlighted yellow when S or lower; 56 rows on page 1, Courier numbers, signature block (Prepared by: SAST Focal Person; Checked and Verified: Dean, Student Affairs and Services; Certified Proper and In Order: Campus Director) kept with the last rows.
 - **Who downloads:** only the SAO, final results only. This PDF is how deans and college offices receive their results. Instructors with no SAST forms are not listed.
 
 ## Data model
@@ -310,5 +310,5 @@ The reference puts every rule that must never be wrong in Postgres functions and
 - [ ] Final questionnaire wording, so the DRAFT title can come off.
 - [ ] Privacy statement says only the Guidance Counselor sees the data, but SAO admins see results. One must change.
 - [ ] Lecture and lab (PC 315 / PC 315L): one form or two? The reference treats them as one class.
-- [ ] The SAO's own letterhead and footer for the PDF.
+- [x] The SAO's own letterhead and footer for the PDF (docs/templates). Still to confirm: the SAO's mobile number on the contacts line, and the signatories' names.
 - [ ] How should colleges receive their SAST report: printed by the SAO, or the PDF emailed?

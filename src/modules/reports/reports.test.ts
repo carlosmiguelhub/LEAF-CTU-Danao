@@ -34,7 +34,7 @@ const row = (i: number, name = `INSTRUCTOR ${String(i).padStart(3, "0")}, TEST`)
 async function pagesOf(rows: InstructorRow[]) {
   const buf = await renderCollegeReport({
     college: { code: "COT", name: "College of Technology" },
-    semester: "First Semester, SY 2026-2027",
+    semester: "2026-2027 (1st Semester)",
     rows,
     generated: "now",
   });
@@ -67,6 +67,22 @@ describe("college report PDF layout", () => {
       expect(numbers(pages[0]!).length).toBe(n === 56 ? 53 : 56);
     }
   }, 30_000);
+
+  it("has the SAO's letterhead, title and column headings (docs/templates)", async () => {
+    const [page] = await pagesOf([row(1)]);
+    const text = page!.join("\n");
+    for (const line of [
+      "CEBU TECHNOLOGICAL UNIVERSITY",
+      "STUDENT AFFAIRS OFFICE",
+      "COLLEGE OF TECHNOLOGY",
+      "CONSOLIDATED REPORT",
+      "2026-2027 (1st Semester)",
+      "Names of Instructors",
+    ]) {
+      expect(text).toContain(line);
+    }
+    expect(text).toMatch(/Ref\.\s+No\./);
+  });
 
   it("shrinks long names, and cuts a name that still doesn't fit, so the row heights hold", async () => {
     expect(nameSize("DELA CRUZ, ANA M.")).toBe(8);

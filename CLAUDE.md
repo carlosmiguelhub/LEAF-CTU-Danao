@@ -124,7 +124,9 @@ means from period_instructor_sums + resultFromTotals (src/modules/sast).
 Results and reports read names and colleges from the snapshot taken at close
 (period_result_instructors); pure mapping in src/modules/results (table.ts,
 detail.ts), PDFs in src/modules/reports (@react-pdf/renderer, built-in fonts,
-long bond; pass text through pdfText()). PDFs are final results only: refuse
+long bond; pass text through pdfText()). The college PDF copies the SAO's printed report
+(docs/templates); its logos and rankings footer are data URIs in src/modules/reports/report-images.ts,
+made by python scripts/gen-report-images.py. PDFs are final results only: refuse
 while the period is open. No React context/hooks in PDF components (route
 handlers run React's server build).
 CSV and PDF downloads: toCsv() in src/lib/csv.ts (BOM, formula guard); log

@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   }
   const pdf = await renderCollegeReport({
     college,
-    semester: period.label,
+    semester: period.reportLabel,
     rows,
     generated: formatDateTime(new Date()),
   });

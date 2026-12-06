@@ -25,12 +25,14 @@ const A5: [number, number] = [420, 595];
 function ReceiptDoc(d: ReceiptPdfData) {
   return (
     <Document title={`LEAF receipt ${d.code}`} author="CTU Danao SAO" creator="LEAF">
-      <Page size={A5} style={{ ...base.page, paddingHorizontal: 32, fontSize: 9.5 }}>
-        <View style={{ alignItems: "center", borderBottomWidth: 1, borderBottomColor: PDF_COLOURS.ink, paddingBottom: 6 }}>
-          <Text style={{ fontSize: 8.5 }}>{LETTERHEAD[0]}</Text>
-          <Text style={{ fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 2 }}>{LETTERHEAD[1]}</Text>
-          <Text style={{ fontSize: 9.5, fontFamily: "Helvetica-Bold", marginTop: 1 }}>{LETTERHEAD[2]}</Text>
-          <Text style={{ fontSize: 8.5, marginTop: 2 }}>{LETTERHEAD[3]}</Text>
+      <Page size={A5} style={{ ...base.page, paddingTop: 36, paddingBottom: 44, paddingHorizontal: 32, fontSize: 9.5 }}>
+        <View
+          style={{ alignItems: "center", borderBottomWidth: 1, borderBottomColor: PDF_COLOURS.ink, paddingBottom: 6 }}
+        >
+          <Text style={{ fontSize: 8.5 }}>{LETTERHEAD.country}</Text>
+          <Text style={{ fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 2 }}>{LETTERHEAD.university}</Text>
+          <Text style={{ fontSize: 9.5, fontFamily: "Helvetica-Bold", marginTop: 1 }}>{LETTERHEAD.campus}</Text>
+          <Text style={{ fontSize: 8.5, marginTop: 2 }}>{LETTERHEAD.office}</Text>
         </View>
 
         <View style={{ alignItems: "center", marginTop: 12, marginBottom: 12 }}>
@@ -84,7 +86,7 @@ function ReceiptDoc(d: ReceiptPdfData) {
           </Text>
         </View>
 
-        <View style={{ ...base.footer, left: 32, right: 32 }} fixed>
+        <View style={{ ...base.footer, ...base.footerText, bottom: 20, left: 32, right: 32, fontSize: 7.5 }} fixed>
           <Text>Issued {d.issued}</Text>
           <Text>No ratings or comments are shown on this receipt.</Text>
         </View>

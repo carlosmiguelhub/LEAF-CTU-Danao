@@ -218,6 +218,20 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   cookies, constant-time secret checks, security headers, no user-chosen redirect targets, service worker
   caches the shell only (production e2e), /dev pages 404 in production, PDF/CSV downloads logged and no-store.
 
+## Consolidated Report matches the SAO's template — 2026-12-06
+- **College PDF** (`src/modules/reports/college-pdf.tsx`, `pdf-common.tsx`), as in
+  docs/templates/SAST-CONSOLIDATED-REPORT-TEMPLATE.md:
+  - the letterhead now has the CTU seal, the Bagong Pilipinas logo, the address and SAO contacts, and
+    STUDENT AFFAIRS OFFICE;
+  - the rankings strip is at the foot of every page;
+  - the college name is in large type, and the semester reads "2026-2027 (1st Semester)" (`reportSemesterLabel`);
+  - the column headings are "Ref. No." and "Names of Instructors";
+  - only the Overall VD cell is yellow (DECISIONS 75).
+- **Instructor PDF:** the same letterhead and footer, and a part heading no longer sits alone at the foot of a
+  page.
+- **Images:** `python scripts/gen-report-images.py` writes `src/modules/reports/report-images.ts`.
+- **Still from the SAO:** the signatories' names, and whether the mobile number on the contacts line is theirs.
+
 ## CI and the typecheck hook — 2026-12-06
 - `.github/workflows/ci.yml`: on every push and pull request, typecheck, lint and unit tests; then a local
   Supabase (Postgres, Auth, REST only) with `.env.local` written from `supabase status`, the full Playwright

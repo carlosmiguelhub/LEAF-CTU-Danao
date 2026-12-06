@@ -217,3 +217,12 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     carries counts and dates only (lock screens are public). Logging out ends the session everywhere, so it
     deletes all the student's push subscriptions. A sign-in reset does too (trigger). A shared phone's
     endpoint moves to whoever turned reminders on last, or opens My Forms with them on.
+
+75. **The college PDF follows the SAO's printed Consolidated Report** (docs/templates). Letterhead with the CTU
+    seal and Bagong Pilipinas logo, the SAO's contacts (saodanao@ctu.edu.ph, local 109) and STUDENT AFFAIRS
+    OFFICE; the rankings strip on every page with LEAF's small "generated ... · Page n of m" line under it (kept
+    so printed copies can be told apart); "Ref. No." / "Names of Instructors" headings in Courier; semester as
+    "2025-2026 (2nd Semester)"; only the Overall VD cell is yellow for S or lower (was the whole row). The
+    signature block and VD legend stay after the last row (not on the SAO's page 1). The instructor PDF shares
+    the letterhead and footer. The pictures are PNG data URIs in src/modules/reports/report-images.ts, made by
+    scripts/gen-report-images.py, so the route handlers read no files at run time.

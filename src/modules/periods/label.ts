@@ -6,6 +6,11 @@ const TERM_NAME: Record<Term, string> = { "1st": "First Semester", "2nd": "Secon
 
 export const semesterLabel = (term: Term, academicYear: string) => `${TERM_NAME[term]}, SY ${academicYear}`;
 
+const TERM_SHORT: Record<Term, string> = { "1st": "1st Semester", "2nd": "2nd Semester", summer: "Summer" };
+
+/** As the SAO's printed reports write it: "2026-2027 (1st Semester)". */
+export const reportSemesterLabel = (term: Term, academicYear: string) => `${academicYear} (${TERM_SHORT[term]})`;
+
 export type PeriodStatus = "draft" | "open" | "closed" | "cancelled";
 
 export type PeriodSummary = { status: PeriodStatus; term: Term; academicYear: string; isCurrent: boolean };

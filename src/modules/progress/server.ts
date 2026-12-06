@@ -1,7 +1,7 @@
 import "server-only";
 import { fetchAll } from "@/lib/db/fetch-all";
 import { db } from "@/lib/db/server";
-import { type Term, semesterLabel } from "@/modules/periods/label";
+import { type Term, reportSemesterLabel, semesterLabel } from "@/modules/periods/label";
 import { reportName } from "@/modules/sast/scoring";
 import {
   type CollegeInfo,
@@ -17,6 +17,8 @@ import {
 export type PeriodOption = {
   id: number;
   label: string;
+  /** "2026-2027 (1st Semester)", for the printed reports. */
+  reportLabel: string;
   status: "open" | "closed";
   semesterId: number;
   opensAt: string | null;
@@ -37,6 +39,7 @@ export async function countedPeriods(): Promise<PeriodOption[]> {
     return {
       id: r.id,
       label: semesterLabel(s.term, s.academic_year),
+      reportLabel: reportSemesterLabel(s.term, s.academic_year),
       status: r.status as "open" | "closed",
       semesterId: s.id,
       opensAt: r.opens_at,

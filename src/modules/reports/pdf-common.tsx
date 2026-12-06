@@ -1,9 +1,13 @@
-import { Font, StyleSheet, Text, View } from "@react-pdf/renderer";
+// Renamed: a PDF picture has no alt text, and the lint rule for web <Image> elements would ask for one.
+import { Font, Image as PdfImage, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { BAGONG_PNG, RANKINGS_PNG, SEAL_PNG } from "./report-images";
 
 /**
- * Shared pieces of LEAF's printed reports: long bond paper, the letterhead (page 1 only), the footer.
+ * Shared pieces of LEAF's printed reports: long bond paper, the letterhead (page 1 only) and the rankings footer
+ * (every page), as on the SAO's printed report (docs/templates/SAST-CONSOLIDATED-REPORT-TEMPLATE.md).
  * PDFs can't read the CSS theme, so their few colours live here. Built-in fonts only (no download, no files):
- * Helvetica for words, Courier for numbers (docs/SPEC.md > Consolidated report).
+ * Helvetica for words, Courier for numbers (docs/SPEC.md > Consolidated report). The logos are PNG data URIs
+ * made by scripts/gen-report-images.py.
  */
 
 /** Long bond, 8.5 x 13 in, in points. */
@@ -19,25 +23,34 @@ export const PDF_COLOURS = {
 } as const;
 
 /**
- * The letterhead, until the SAO sends their own (docs/SPEC.md > Open questions). Change these lines to update every
- * report.
+ * The official CTU Danao letterhead with the Student Affairs Office line (docs/templates: the SAO's printed SAST
+ * Consolidated Report). Contacts are the SAO's, as on its printed report. Change these lines to update every report.
  */
-export const LETTERHEAD = [
-  "Republic of the Philippines",
-  "CEBU TECHNOLOGICAL UNIVERSITY",
-  "DANAO CAMPUS",
-  "Office of Student Affairs and Services",
-] as const;
+export const LETTERHEAD = {
+  country: "Republic of the Philippines",
+  university: "CEBU TECHNOLOGICAL UNIVERSITY",
+  campus: "DANAO CAMPUS",
+  address: "Sabang, Danao City, Cebu 6004, Philippines",
+  web: "Website: http://www.ctu.edu.ph",
+  email: "Email: saodanao@ctu.edu.ph",
+  phone: "Phone: (+6332) 354 3660 local 109 / +63 917 317 0329",
+  office: "STUDENT AFFAIRS OFFICE",
+} as const;
 
 export const SAST_TITLE = "STUDENTS' ASSESSMENT SURVEY FOR TEACHERS (SAST)";
+
+/** Rankings strip across the 540-point text width, plus one small line of text under it. */
+const RANKINGS_H = (540 * RANKINGS_PNG.height) / RANKINGS_PNG.width;
+/** Bottom padding of every report page: the footer's height and a gap above it. */
+export const FOOTER_SPACE = 8 + 12 + RANKINGS_H + 14;
 
 // Names and statements never break into hyphenated pieces.
 Font.registerHyphenationCallback((word) => [word]);
 
 export const base = StyleSheet.create({
   page: {
-    paddingTop: 36,
-    paddingBottom: 44,
+    paddingTop: 30,
+    paddingBottom: FOOTER_SPACE,
     paddingHorizontal: 36,
     fontFamily: "Helvetica",
     fontSize: 9,
@@ -47,45 +60,86 @@ export const base = StyleSheet.create({
   bold: { fontFamily: "Helvetica-Bold" },
   footer: {
     position: "absolute",
-    bottom: 20,
+    bottom: 8,
     left: 36,
     right: 36,
+  },
+  footerText: {
+    marginTop: 4,
     flexDirection: "row",
     justifyContent: "space-between",
-    fontSize: 7.5,
+    fontSize: 6.5,
     color: PDF_COLOURS.muted,
   },
 });
 
-/** Letterhead: 62 points tall, so the college report's page-1 row count holds. */
+/** Letterhead, 100 points with the rule and gap: seal left, Bagong Pilipinas right, the campus lines centred. */
 export function Letterhead() {
+  const L = LETTERHEAD;
   return (
     <View
       style={{
-        height: 62,
+        height: 94,
+        flexDirection: "row",
         alignItems: "center",
         borderBottomWidth: 1,
         borderBottomColor: PDF_COLOURS.ink,
-        marginBottom: 8,
+        marginBottom: 6,
       }}
     >
-      <Text style={{ fontSize: 9 }}>{LETTERHEAD[0]}</Text>
-      <Text style={{ fontSize: 13, fontFamily: "Helvetica-Bold", marginTop: 2 }}>{LETTERHEAD[1]}</Text>
-      <Text style={{ fontSize: 10, fontFamily: "Helvetica-Bold", marginTop: 1 }}>{LETTERHEAD[2]}</Text>
-      <Text style={{ fontSize: 9, marginTop: 2 }}>{LETTERHEAD[3]}</Text>
+      <View style={{ width: 100, paddingLeft: 4, justifyContent: "center" }}>
+        <PdfImage src={SEAL_PNG.uri} style={{ width: 86, height: 86 }} />
+      </View>
+      <View style={{ flex: 1, alignItems: "center" }}>
+        <Text style={{ fontSize: 10.5 }}>{L.country}</Text>
+        <Text style={{ fontSize: 13.5, fontFamily: "Helvetica-Bold" }}>{L.university}</Text>
+        <Text style={{ fontSize: 11.5 }}>{L.campus}</Text>
+        <Text style={{ fontSize: 11.5 }}>{L.address}</Text>
+        <Text style={{ fontSize: 8.5 }}>
+          {L.web}
+          {"   "}
+          {L.email}
+        </Text>
+        <Text style={{ fontSize: 8.5 }}>{L.phone}</Text>
+        <Text style={{ fontSize: 11.5, marginTop: 7 }}>{L.office}</Text>
+      </View>
+      <View style={{ width: 100, alignItems: "flex-end", paddingRight: 8 }}>
+        <PdfImage src={BAGONG_PNG.uri} style={{ width: 70, height: (70 * BAGONG_PNG.height) / BAGONG_PNG.width }} />
+      </View>
     </View>
   );
 }
 
-/** Centred title lines under the letterhead: 13 points each. */
-export function TitleBlock({ lines }: { lines: { text: string; bold?: boolean }[] }) {
+export type TitleLine = { text: string; bold?: boolean; size?: number };
+
+/** Centred title lines under the letterhead: 1.25 x their size each (10 points by default). */
+export function TitleBlock({ lines }: { lines: TitleLine[] }) {
   return (
     <View style={{ alignItems: "center", marginBottom: 8 }}>
-      {lines.map((l, i) => (
-        <Text key={i} style={{ fontSize: 10, height: 13, fontFamily: l.bold ? "Helvetica-Bold" : "Helvetica" }}>
-          {l.text}
-        </Text>
-      ))}
+      {lines.map((l, i) => {
+        const size = l.size ?? 10;
+        return (
+          <Text
+            key={i}
+            style={{ fontSize: size, height: size * 1.25, fontFamily: l.bold ? "Helvetica-Bold" : "Helvetica" }}
+          >
+            {l.text}
+          </Text>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Every page: the university's rankings strip, then the report's name and the page number in small print. */
+export function ReportFooter({ text }: { text: string }) {
+  return (
+    <View style={base.footer} fixed>
+      <PdfImage src={RANKINGS_PNG.uri} style={{ width: 540, height: RANKINGS_H }} />
+      <View style={base.footerText}>
+        <Text>{text}</Text>
+        <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+      </View>
     </View>
   );
 }
