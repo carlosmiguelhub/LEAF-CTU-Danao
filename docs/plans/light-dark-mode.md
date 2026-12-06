@@ -1,7 +1,9 @@
 # Plan: Light and dark mode
 
 Status: built 2026-12-06 (docs/DECISIONS.md 73). The switch is on Profile and in the SAO sidebar's bottom card
-(not in Settings). Dark colours are screen-only, so printing stays light. Covers both sides (student PWA and SAO console).
+(not in Settings). Dark colours are screen-only, so printing stays light.
+
+Covers both sides (student PWA and SAO console).
 docs/SPEC.md already lists dark mode for the student side ("Mobile layout": "...; dark mode.").
 
 ## What the user gets
