@@ -122,6 +122,27 @@ describe("autosave queue", () => {
     expect(statuses.at(-1)).toBe("saved");
   });
 
+  it("schedules a retry with the browser's setTimeout, which refuses to run as a method", async () => {
+    // Browsers throw "Illegal invocation" when setTimeout is called with `this` set to another object.
+    const real = globalThis.setTimeout;
+    const strict = vi.fn(function (this: unknown, fn: () => void, ms: number) {
+      if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
+      return real(fn, ms);
+    });
+    vi.stubGlobal("setTimeout", strict);
+    try {
+      let calls = 0;
+      const q = new SaveQueue();
+      q.put("x", async () => (++calls < 2 ? { ok: false, error: "offline" } : { ok: true }));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(strict).toHaveBeenCalled();
+      expect(calls).toBe(2);
+      expect(q.pending).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("treats a thrown send (network error) as a retryable failure", async () => {
     let calls = 0;
     const q = new SaveQueue();

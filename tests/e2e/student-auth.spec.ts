@@ -136,6 +136,7 @@ test.describe("with a real Supabase", () => {
     const before = await page.context().cookies();
     await page.goto("/profile");
     await page.getByRole("button", { name: "Log out" }).click();
+    await expect(page).toHaveURL(/\/login$/); // the logout has reached the server
 
     // Logging out ends every copy of the session: the old cookie no longer works.
     await page.context().addCookies(before.filter((c) => c.name === "leaf-student"));

@@ -28,7 +28,9 @@ export class SaveQueue {
 
   constructor(
     private readonly onStatus: (s: QueueStatus) => void = () => {},
-    private readonly schedule: (fn: () => void, ms: number) => ReturnType<typeof setTimeout> = setTimeout,
+    // Wrapped: browsers refuse setTimeout called as a method of another object ("Illegal invocation").
+    private readonly schedule: (fn: () => void, ms: number) => ReturnType<typeof setTimeout> = (fn, ms) =>
+      setTimeout(fn, ms),
   ) {}
 
   /** Queue a save under a key ("item:7", "comment"). A waiting save with the same key is replaced. */

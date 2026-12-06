@@ -34,12 +34,19 @@ test.describe("with a real Supabase", () => {
   const idOf = (r: Result) => (ok(r) as { id: number }).id;
   const rows = (r: Result) => ok(r) as unknown[];
 
-  test.beforeAll(async () => {
+  test.beforeAll(async ({}, info) => {
+    // The file-level phone-only skip applies to tests, not to this hook: skip here too, or the desktop
+    // project would build a second period alongside the phone one.
+    test.skip(!info.project.use.isMobile, "the student side is tested on a phone");
     const open = rows(await sb().from("evaluation_periods").select("id").eq("status", "open"));
     test.skip(open.length > 0, "another period is open in this database");
 
-    // A far-future term with one class, one signed-up student in its section, and an open period.
-    const semester = ok(await sb().rpc("ensure_semester", { p_year: "2099-2100", p_term: "summer" })) as number;
+    // A far-future term of its own (a closed period from an earlier run or retry would block a fixed one),
+    // with one class, one signed-up student in its section, and an open period.
+    const year = 2100 + Math.floor(Math.random() * 7000);
+    const semester = ok(
+      await sb().rpc("ensure_semester", { p_year: `${year}-${year + 1}`, p_term: "summer" }),
+    ) as number;
     const cot = idOf(await sb().from("colleges").select("id").eq("code", "COT").single());
     const bsit = idOf(await sb().from("programs").select("id").eq("code", "BSIT").single());
     const section = ok(
@@ -101,7 +108,7 @@ test.describe("with a real Supabase", () => {
     const existing = rows(
       await sb().from("evaluation_periods").select("id").eq("semester_id", semester).neq("status", "cancelled"),
     );
-    if (existing.length) throw new Error("the e2e term already has a period: clean up 2099-2100 Summer first");
+    if (existing.length) throw new Error(`the e2e term ${year}-${year + 1} Summer already has a period: run again`);
     ids.period = idOf(await sb().from("evaluation_periods").insert({ semester_id: semester }).select("id").single());
     ok(await sb().from("period_colleges").insert({ period_id: ids.period, college_id: cot }));
     ok(await sb().rpc("open_period", { p_period: ids.period, p_actor: "00000000-0000-0000-0000-000000000000" }));
