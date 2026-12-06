@@ -152,9 +152,12 @@ test.describe("with a real Supabase", () => {
     expect(saved.map((a) => a.item_no).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(saved.every((a) => a.score === 4)).toBe(true);
 
-    // Reopened, the form shows them; logging out clears this phone's copy.
+    // Reopened, the form resumes at the first unfinished part and still has Part I's answers;
+    // logging out clears this phone's copy.
     await page.reload();
-    await expect(page.getByText("10 of 30 rated")).toBeVisible();
+    await expect(page.getByText("Step 2 of 4 · Part II")).toBeVisible();
+    await page.getByRole("navigation", { name: "Parts" }).getByRole("button", { name: "Management" }).click();
+    await expect(page.getByText("10 of 10 rated")).toBeVisible();
     await page.goto("/profile");
     await page.getByRole("button", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/login$/);
