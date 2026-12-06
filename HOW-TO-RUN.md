@@ -93,6 +93,19 @@ This folder is linked to the Supabase project. These commands act on that hosted
 | Preview without changing anything | `pnpm supabase db push --remote --dry-run` |
 | Regenerate the TypeScript types after a migration | `pnpm db:types` |
 
+### Practise the demo again (test project only)
+
+These keep your imports and admin accounts, so you don't upload the files or set up 2FA again.
+
+| What | Command |
+|---|---|
+| Delete every period and every form, submitted ones too. Start again from **Periods → Create period** | `pnpm practice:reset-forms` |
+| Make every student "not activated" again, to practise **Activate** | `pnpm practice:reset-students` |
+
+Each one asks you to confirm before it changes anything. They refuse to run on a database with more than
+200 students, so they can't wipe a real student list. In real use a submitted form can never be deleted,
+so there is no button for this in the app.
+
 ### Reset the database: wipe everything and start over
 
 > **Danger.** This deletes every student, instructor, class, period, rating and audit entry.

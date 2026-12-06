@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "db:types": "supabase gen types typescript --remote > src/lib/db/database.types.ts",
     "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
-    "admin:reset": "node --env-file=.env.local scripts/reset-admin.mjs"
+    "admin:reset": "node --env-file=.env.local scripts/reset-admin.mjs",
+    "practice:reset-forms": "supabase db query --remote --file supabase/practice/reset-forms.sql",
+    "practice:reset-students": "supabase db query --remote --file supabase/practice/reset-student-sign-ins.sql"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
