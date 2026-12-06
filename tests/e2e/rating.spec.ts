@@ -245,6 +245,20 @@ test.describe("with a real Supabase", () => {
     expect(pdf.headers()["content-type"]).toBe("application/pdf");
     expect(pdf.headers()["content-disposition"]).toContain(`LEAF-receipt-${studentId}-`);
 
+    // The bell: a dot for the new "receipt ready" message; reading it clears the dot.
+    await page.goto("/forms");
+    await page.getByRole("link", { name: /^Notifications, \d+ new$/ }).click();
+    await expect(page).toHaveURL(/\/notifications$/);
+    await expect(page.getByRole("heading", { name: "Phone reminders" })).toBeVisible();
+    await expect(page.getByText("Your receipt is ready")).toBeVisible();
+    await expect(page.getByText(/\d\.\d\d/)).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        await page.goto("/forms");
+        return page.getByRole("link", { name: /^Notifications/ }).getAttribute("aria-label");
+      })
+      .toBe("Notifications");
+
     await page.goto("/forms");
     await expect(page.getByText("Your form is done. Thank you!")).toBeVisible();
   });

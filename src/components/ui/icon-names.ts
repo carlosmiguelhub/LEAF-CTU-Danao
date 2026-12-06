@@ -48,6 +48,8 @@ export const ICON_NAMES = [
   "mail",
   "more_vert",
   "notifications",
+  "notifications_active",
+  "notifications_off",
   "password",
   "person",
   "person_add",

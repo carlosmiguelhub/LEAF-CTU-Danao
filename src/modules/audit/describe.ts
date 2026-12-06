@@ -54,6 +54,7 @@ const WORDS: Record<string, string> = {
   "results.export": "exported results",
   "report.download": "downloaded a report",
   "receipt.check": "checked a completion receipt",
+  "notify.remind": "sent students a reminder",
 };
 
 export const describeAction = (action: string) => WORDS[action] ?? action;
@@ -86,7 +87,7 @@ export function areaPatterns(area: AuditArea): string[] {
     case "records":
       return ["instructor.%", "subject.%", "college.%", "program.%", "class.%", "response.%", "semester.%"];
     case "export":
-      return ["progress.export", "results.export", "report.%"];
+      return ["progress.export", "results.export", "report.%", "notify.%"];
     case "student":
       return ["student.%", "receipt.%"];
     default:

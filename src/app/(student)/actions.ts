@@ -35,6 +35,7 @@ import {
 import { clearFailures, failureCount, lockedUntil, recordFailure } from "@/lib/auth/throttle";
 import { readTurnstile, verifyTurnstile } from "@/lib/auth/turnstile";
 import { db } from "@/lib/db/server";
+import { removeAllSubscriptions } from "@/modules/notifications/server";
 
 /**
  * Student sign-in, activation (claim), forgot password, sign-out and change password (docs/SPEC.md >
@@ -267,6 +268,8 @@ export async function signOutStudent(): Promise<void> {
   if (s) {
     const { error } = await db().rpc("bump_student_session", { p_student: s.id });
     if (error) throw new Error(`bump_student_session: ${error.message}`);
+    // The session ends on every phone, so reminders stop on every phone: a borrowed phone never gets them.
+    await removeAllSubscriptions(s.id);
   }
   await endStudentSession();
   redirect("/login");

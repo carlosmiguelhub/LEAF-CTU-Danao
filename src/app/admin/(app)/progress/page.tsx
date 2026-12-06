@@ -35,7 +35,12 @@ import {
   showPercent,
   tally,
 } from "@/modules/progress/summary";
+import { ActionForm, SubmitButton } from "@/components/sao/ActionForm";
+import { REMIND_EVERY_HOURS, lastReminderAt } from "@/modules/notifications/server";
+import { nextReminderAt } from "@/modules/notifications/due";
+import { readVapid } from "@/modules/notifications/push";
 import { AdminTopBar } from "../AdminTopBar";
+import { sendReminder } from "./actions";
 
 export const metadata: Metadata = { title: "Progress" };
 
@@ -144,6 +149,8 @@ export default async function ProgressPage({
             {period.status === "open" ? "Updates every minute." : "Final counts."}
           </span>
         </form>
+
+        {period.status === "open" && <RemindStudents periodId={period.id} />}
 
         <section aria-label="Totals" className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatCard
@@ -380,5 +387,40 @@ function Roster({ code, entries }: { code: string; entries: RosterEntry[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * Send a reminder to everyone with forms left (docs/plans/notifications.md): their bell, and their phone if they
+ * turned reminders on. Scheduled ones go by themselves at 8 AM (the day it opens, 2 days before, closing day).
+ */
+async function RemindStudents({ periodId }: { periodId: number }) {
+  const last = await lastReminderAt(periodId);
+  const next = nextReminderAt(last, new Date());
+  const phones = readVapid() !== null;
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface p-4">
+      <div className="flex max-w-[720px] flex-col gap-1">
+        <h2 className="font-title text-title-md text-ink">Reminders</h2>
+        <p className="font-body text-body-sm text-ink-2">
+          Students get reminders by themselves at 8:00 AM: when the evaluation opens, 2 days before it closes and on the
+          closing day. Send one now to everyone with forms left: it shows in their bell
+          {phones ? ", and on their phone if they turned reminders on" : " (phone notifications aren't set up)"}. At
+          most once every {REMIND_EVERY_HOURS} hours.
+          {last ? ` Last sent ${formatDateTime(last)}.` : ""}
+        </p>
+      </div>
+      <ActionForm action={sendReminder} className="flex flex-col items-end gap-2">
+        <SubmitButton
+          icon="notifications_active"
+          variant="secondary"
+          disabled={next !== null}
+          confirm="Send a reminder to every student with forms left?"
+          pendingText="Sending…"
+        >
+          {next ? `Next reminder after ${formatDateTime(next)}` : "Send a reminder"}
+        </SubmitButton>
+      </ActionForm>
+    </section>
   );
 }

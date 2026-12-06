@@ -74,12 +74,23 @@ periods. This uses the same **test** Supabase project and made-up data.
    - Use the **same values** for `BIRTHDATE_PEPPER` and `RECEIPT_SECRET`. A different pepper means no
      imported birthdate matches. A different receipt secret means existing receipts stop matching.
    - Turnstile's test keys are fine for staging; real keys come with production.
+   - Include the three `VAPID` lines (phone reminders), and keep them. New keys make every phone turn
+     reminders on again. Set `VAPID_SUBJECT` to a real contact, e.g. `mailto:` the SAO's address.
 3. **Deploy.** The functions run in Singapore (`sin1` in `vercel.json`), next to the Supabase project.
 4. The nightly close job (`vercel.json` → `crons`, 00:05 Manila time) works by itself: Vercel sends
    `CRON_SECRET` with each call.
 5. Check the deployed site:
    - On a phone: sign in, then **Add to Home Screen** or **Install**.
    - On a computer: `/admin/login` with your authenticator code.
+
+**Phone reminders:** they only work on the deployed site, not on `pnpm dev`.
+1. On a phone, open LEAF, tap the bell, then **Turn on reminders**. On iPhone, add LEAF to the Home Screen
+   first.
+2. On Progress, the SAO's **Send a reminder** sends one to every student with forms left (at most every 6
+   hours).
+
+The scheduled ones go out at 8:00 AM: when an evaluation opens, 2 days before it closes and on the closing
+day.
 
 Every `git push` to `main` deploys again. Each pull request gets its own preview address.
 

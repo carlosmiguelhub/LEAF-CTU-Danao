@@ -13,8 +13,11 @@ import { requireStudent } from "@/lib/auth/student";
 import { formatDateTime } from "@/lib/format";
 import { myForms, openPeriod } from "@/modules/forms/server";
 import { type FormCard, byInstructor, progress } from "@/modules/forms/summary";
+import { readVapid } from "@/modules/notifications/push";
 import { NotMineButton } from "../_forms/NotMineButton";
+import { NotificationBell } from "../_forms/NotificationBell";
 import { PendingDrafts } from "../_forms/PendingDrafts";
+import { PushSync } from "../_forms/PushSync";
 
 export const metadata: Metadata = { title: "My Forms" };
 
@@ -29,7 +32,8 @@ export default async function FormsPage() {
 
   return (
     <StudentFrame withNav className={p.total > 0 && !allDone ? "pb-52" : undefined}>
-      <AppBar title="My Forms" />
+      <AppBar title="My Forms" actions={<NotificationBell studentId={student.id} />} />
+      <PushSync publicKey={readVapid()?.publicKey ?? null} />
       <main className="flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
         <h1 className="font-headline text-headline-sm text-on-surface">Hi, {student.firstName}</h1>
         <PendingDrafts student={student.id} period={period?.id ?? null} />

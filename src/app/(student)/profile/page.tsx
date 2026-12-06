@@ -11,6 +11,7 @@ import { readTurnstile } from "@/lib/auth/turnstile";
 import { ChangePasswordForm } from "../_forms/ChangePasswordForm";
 import { InstallPrompt } from "../_forms/InstallPrompt";
 import { LogoutButton } from "../_forms/LogoutButton";
+import { NotificationBell } from "../_forms/NotificationBell";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -20,7 +21,7 @@ export default async function ProfilePage() {
   const initials = `${student.firstName[0] ?? ""}${student.lastName[0] ?? ""}`.toUpperCase();
   return (
     <StudentFrame withNav>
-      <AppBar title="Profile" />
+      <AppBar title="Profile" actions={<NotificationBell studentId={student.id} />} />
       <main className="flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
         <section className="flex items-center gap-gutter-md">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-container font-title text-title-lg text-on-primary-container">

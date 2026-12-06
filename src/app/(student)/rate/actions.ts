@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { type Student, currentStudent } from "@/lib/auth/student";
 import { db } from "@/lib/db/server";
+import { noteReceiptIfComplete } from "@/modules/notifications/server";
 import { SIGNED_OUT, studentRefusal } from "@/modules/forms/messages";
 import type { SendResult } from "@/modules/forms/queue";
 import { COMMENT_MAX, ITEM_COUNT } from "@/modules/sast/instrument";
@@ -71,7 +72,10 @@ export async function submitForm(input: { classId: number }): Promise<SendResult
   const p = classId.safeParse(input.classId);
   if (!p.success) return BAD_INPUT;
   const result = await run("student_submit", { p_student: s.id, p_class: p.data });
-  if (result.ok) revalidatePath("/forms");
+  if (result.ok) {
+    revalidatePath("/forms");
+    await receiptNote(s.id);
+  }
   return result;
 }
 
@@ -86,6 +90,18 @@ export async function setNotMine(input: { classId: number; notMine: boolean }): 
     p_class: p.data.classId,
     p_not_mine: p.data.notMine,
   });
-  if (result.ok) revalidatePath("/forms");
+  if (result.ok) {
+    revalidatePath("/forms");
+    await receiptNote(s.id);
+  }
   return result;
+}
+
+/** "Your receipt is ready" in the bell once every form is in. A failure here never fails the submit. */
+async function receiptNote(studentId: number) {
+  try {
+    await noteReceiptIfComplete(studentId);
+  } catch (e) {
+    console.error("receipt note", e);
+  }
 }

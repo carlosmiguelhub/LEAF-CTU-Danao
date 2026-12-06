@@ -14,6 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import { RECEIPT_NOT_CONFIGURED } from "@/modules/receipts/code";
 import { type Receipt, studentReceipt } from "@/modules/receipts/server";
 import { remaining } from "@/modules/receipts/view";
+import { NotificationBell } from "../_forms/NotificationBell";
 import { PrintButton } from "./PrintButton";
 
 export const metadata: Metadata = { title: "My Receipt" };
@@ -29,7 +30,7 @@ export default async function ReceiptPage() {
   return (
     <StudentFrame withNav>
       <div className="print:hidden">
-        <AppBar title="My Receipt" />
+        <AppBar title="My Receipt" actions={<NotificationBell studentId={student.id} />} />
       </div>
       <main className="flex flex-col gap-gutter-lg px-page-margin py-gutter-lg print:p-0">
         {!receipt ? (

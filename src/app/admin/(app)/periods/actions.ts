@@ -7,6 +7,7 @@ import type { ActionState } from "@/components/sao/ActionForm";
 import { requireAdmin } from "@/lib/auth/admin";
 import { type DbError, dbMessage } from "@/lib/db/errors";
 import { db } from "@/lib/db/server";
+import { noticesAfterOpen } from "@/modules/notifications/server";
 import { editPeriodForm, manilaDayEnd, manilaDayStart, newPeriodForm, periodValues } from "@/modules/periods/forms";
 
 /**
@@ -84,7 +85,15 @@ export async function openPeriod(_: ActionState, form: FormData): Promise<Action
   const { data, error } = await db().rpc("open_period", { p_period: id, p_actor: admin.userId });
   if (error) return refused(error);
   refresh();
-  return { ok: `Open. ${Number(data).toLocaleString()} classes can now be rated.` };
+  // Students hear about it: in the bell now, on their phones now (by day) or at 8 AM. Never blocks the open.
+  let told = "";
+  try {
+    await noticesAfterOpen();
+  } catch (e) {
+    console.error("notices after open", e);
+    told = " Students could not be notified yet; the 8 AM reminder job will try again.";
+  }
+  return { ok: `Open. ${Number(data).toLocaleString()} classes can now be rated.${told}` };
 }
 
 /** Open -> closed: no more answers; each class's report details are frozen. Results are final. */

@@ -242,6 +242,29 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - **Top bar:** the active period and its status (`PeriodBadge`, links to Evaluation Periods), from
   `AdminTopBar`. `activePeriod()` is wrapped in React `cache()` so it runs once per request.
 
+## Notifications — 2026-12-06
+- **Bell:** top right of My Forms, Report a Problem, Profile and My Receipt, with a dot for unread messages.
+  `/notifications` lists them (marked read on opening) and has the "Phone reminders" card. The card shows one
+  of: on, off, blocked, iPhone needs Home Screen, unsupported, not set up.
+- **Phone pushes** (web push, VAPID): `src/app/sw.ts` shows them; a tap opens LEAF on the right page.
+  - Messages: "open", "2 days left", "last day", the SAO's manual reminder. The "receipt ready" note is
+    bell only.
+  - Only to students with forms left; counts and dates only.
+- **Jobs and actions:**
+  - `/api/cron/reminders` runs at 08:00 Manila.
+  - Opening a period writes "open" at once (pushed by day).
+  - Progress has **Send a reminder** (every 6 h at most, audited `notify.remind`).
+- **Logout:** unsubscribes this phone and deletes all the student's subscriptions. A sign-in reset deletes
+  them too (trigger).
+- **Migration `20261206000014_notifications.sql`:** `push_subscriptions` and `student_notifications`.
+  New env: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (a generated pair is in
+  `.env.local`; CI makes its own).
+- **Tests:**
+  - 13 unit tests (wording has no names, Manila days, who gets what, 6-hour limit, the card's states);
+  - 5 PGlite tests (once per key, link checks, cascades, reset forgets phones, shared phone);
+  - e2e: the bell dot after the last form, the list, the dot clearing.
+- **To check by hand:** real pushes on an Android phone and an iPhone, on the deployed site.
+
 ## CTU seal icons — 2026-12-06
 - The browser tab icon (`src/app/favicon.ico`, 16/32/48 px) and the PWA icons (`public/icons/`: 192 and 512
   "any" with see-through corners, a 512 maskable on white within Android's safe circle, and the 180 px iPhone

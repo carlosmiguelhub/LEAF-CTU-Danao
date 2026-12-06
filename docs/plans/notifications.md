@@ -1,6 +1,7 @@
 # Plan: Notifications (in the app, and on the phone)
 
-Status: proposed, 2026-12-06. Not built.
+Status: built 2026-12-06 (docs/DECISIONS.md 74; migration 14). Real pushes still need checking on a
+real Android phone and iPhone with the deployed site.
 
 ## Goal
 

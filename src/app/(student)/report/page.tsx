@@ -6,6 +6,7 @@ import { StudentNotice } from "@/components/student/StudentNotice";
 import { STUDENT_NOT_CONFIGURED, currentStudent, isStudentSignInConfigured } from "@/lib/auth/student";
 import { safePage } from "@/modules/problems/rules";
 import { ReportForm } from "./ReportForm";
+import { NotificationBell } from "../_forms/NotificationBell";
 
 export const metadata: Metadata = { title: "Report a Problem" };
 
@@ -24,7 +25,11 @@ export default async function ReportPage({
   const ready = isStudentSignInConfigured();
   return (
     <StudentFrame withNav={!!student}>
-      <AppBar title="Report a Problem" back={student ? undefined : { href: back, label: "Back" }} />
+      <AppBar
+        title="Report a Problem"
+        back={student ? undefined : { href: back, label: "Back" }}
+        actions={student ? <NotificationBell studentId={student.id} /> : undefined}
+      />
       <main className="flex flex-col gap-gutter-lg px-page-margin py-gutter-lg">
         <header className="flex flex-col gap-gutter-xs">
           <h1 className="font-headline text-headline-sm text-on-surface">Report a Problem</h1>

@@ -74,3 +74,47 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// ---- Reminders (docs/plans/notifications.md) -------------------------------------------------------------------
+// A push carries its own text (src/modules/notifications/push.ts), so nothing is fetched or cached for it.
+
+type PushPayload = { title?: string; body?: string; link?: string; tag?: string };
+
+/** Only LEAF's own pages, so a push can never open somewhere else. */
+const safeLink = (link: unknown) => (typeof link === "string" && /^\/[a-z/]*$/.test(link) ? link : "/forms");
+
+self.addEventListener("push", (event) => {
+  let data: PushPayload = {};
+  try {
+    data = (event.data?.json() as PushPayload) ?? {};
+  } catch {
+    data = { body: event.data?.text() };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "LEAF", {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: data.tag || "leaf",
+      data: { link: safeLink(data.link) },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const link = safeLink((event.notification.data as { link?: string } | null)?.link);
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of open) {
+        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+          await client.focus();
+          if ("navigate" in client) await (client as WindowClient).navigate(link);
+          return;
+        }
+      }
+      await self.clients.openWindow(link);
+    })(),
+  );
+});

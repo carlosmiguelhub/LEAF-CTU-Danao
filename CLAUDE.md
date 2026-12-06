@@ -132,6 +132,15 @@ each download with audit().
 
 Scheduled jobs: Vercel Cron (vercel.json) calls /api/cron/* with
 Authorization: Bearer CRON_SECRET, checked by cronAuthorized() (src/lib/cron.ts).
+close-periods at 00:05 Manila; reminders at 08:00 Manila.
+
+Notifications (src/modules/notifications, docs/plans/notifications.md):
+student_notifications is the bell list and the record of what was sent
+(unique student+period+key, so a job can run twice). Web push via web-push
+and VAPID keys (NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY,
+VAPID_SUBJECT); src/app/sw.ts shows pushes. Text = counts and dates only,
+never an instructor, subject or score. Logout and a sign-in reset delete
+the student's push_subscriptions. Pushes only 8 AM-8 PM Manila.
 
 ## Commands
 pnpm dev | pnpm test | pnpm test:e2e | pnpm lint | pnpm typecheck

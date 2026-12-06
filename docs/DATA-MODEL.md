@@ -24,6 +24,8 @@ Only the service role (server code) reads or writes.
 | settings | key, value (jsonb) | `student_sign_in_method` = "birthdate" or "last_name" |
 | audit_log | actor, action, target, detail, ip, at | Append-only log of every SAO write |
 | login_attempts | key, failures, first_failed_at, locked_until | Lockouts. SAO keys: `admin:<email>:<ip>` (5), `admin-ip:<ip>` (20), `totp:<user>` (5). Student keys: `student:<Student ID>:<ip>` (5), `student-ip:<ip>` (300, or 100 without Turnstile) |
+| push_subscriptions | student_id, endpoint (unique), p256dh, auth, last_used_at | One per phone/browser with reminders on. Deleted on logout, on a sign-in reset (trigger) and when the push service says it is gone |
+| student_notifications | student_id, period_id, key, kind, title, body, link, read_at, pushed_at | The bell list and the record of pushes. Unique (student, period, key): each notice once |
 | problem_reports | student_id, typed_student_id, page, message, category, ip_key (HMAC of the IP), solved_at, solved_by | Report a problem inbox |
 | import_batches | semester_id, kind, file_name, uploaded_by, status, report, published_at | Import history; `report` holds the created/updated/skipped counts |
 | questionnaire_items | item_no (1-30), part (1-3), part_title, text | The 30 SAST statements |

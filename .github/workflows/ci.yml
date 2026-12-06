@@ -56,6 +56,7 @@ jobs:
             const raw = require("fs").readFileSync("supabase-status.json", "utf8");
             const s = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
             const rand = () => require("crypto").randomBytes(32).toString("base64url");
+            const vapid = require("web-push").generateVAPIDKeys();
             const url = s.API_URL;
             const anon = s.ANON_KEY ?? s.PUBLISHABLE_KEY;
             const service = s.SERVICE_ROLE_KEY ?? s.SECRET_KEY;
@@ -70,6 +71,9 @@ jobs:
               `BIRTHDATE_PEPPER=${rand()}`,
               `RECEIPT_SECRET=${rand()}`,
               `CRON_SECRET=${rand()}`,
+              `NEXT_PUBLIC_VAPID_PUBLIC_KEY=${vapid.publicKey}`,
+              `VAPID_PRIVATE_KEY=${vapid.privateKey}`,
+              "VAPID_SUBJECT=mailto:sao@example.test",
               "TURNSTILE_SITE_KEY=placeholder",
               "TURNSTILE_SECRET_KEY=placeholder",
             ].join("\n") + "\n");

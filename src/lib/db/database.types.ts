@@ -654,6 +654,45 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: number
+          last_used_at: string | null
+          p256dh: string
+          student_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: number
+          last_used_at?: string | null
+          p256dh: string
+          student_id: number
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: number
+          last_used_at?: string | null
+          p256dh?: string
+          student_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       responses: {
         Row: {
           class_id: number
@@ -827,6 +866,64 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "admins"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      student_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+          key: string
+          kind: string
+          link: string
+          period_id: number
+          pushed_at: string | null
+          read_at: string | null
+          student_id: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: number
+          key: string
+          kind: string
+          link: string
+          period_id: number
+          pushed_at?: string | null
+          read_at?: string | null
+          student_id: number
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: number
+          key?: string
+          kind?: string
+          link?: string
+          period_id?: number
+          pushed_at?: string | null
+          read_at?: string | null
+          student_id?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_notifications_period_id_fkey"
+            columns: ["period_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_notifications_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
           },
         ]
       }

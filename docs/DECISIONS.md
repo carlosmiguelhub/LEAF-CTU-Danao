@@ -203,3 +203,17 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     dark-on-white. PDFs and CSVs are unaffected. Student dark = the Material 3 baseline dark scheme; SAO dark =
     a dark Slate with a lighter primary (#A68AF2) so buttons and links keep 4.5:1. The phone status bar follows
     the system setting only (the manifest can't read the cookie).
+74. **Notifications: a bell for everyone, phone pushes for those who allow them** (docs/plans/notifications.md).
+    No SMS. Web push (VAPID, `web-push`) is free, works on Android in the browser, and on iPhone once LEAF is on
+    the Home Screen (iOS 16.4+). Messages:
+    - "open": when a period starts;
+    - "2 days left": two Manila days before the closing day;
+    - "last day": on the closing day;
+    - "receipt ready": bell only;
+    - the SAO's manual reminder from Progress: at most every 6 hours, audit-logged `notify.remind`.
+
+    All go only to students with forms left. Scheduled ones are written and pushed by the 08:00 Manila cron.
+    Opening a period writes "open" at once and pushes it if it is daytime (08:00-20:00), else at 08:00. The text
+    carries counts and dates only (lock screens are public). Logging out ends the session everywhere, so it
+    deletes all the student's push subscriptions. A sign-in reset does too (trigger). A shared phone's
+    endpoint moves to whoever turned reminders on last, or opens My Forms with them on.
