@@ -229,7 +229,11 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - "LEAF-Ctu Danao" (Singapore, Postgres 17) linked; all 11 migrations applied cleanly with
   `supabase db push --remote`. `pnpm db:types` now reads the hosted project.
 - Checked live: the publishable key gets "permission denied" on every table and function.
-- Still to do: the secret key in `.env.local`, then the first SAO account and the live e2e run.
+- **Fixed:** new Supabase projects give the server role (service_role) no table access by default, so it was
+  refused everywhere. Migration 12 grants it row access (select/insert/update/delete, no truncate) on every
+  table, view and sequence, now and for later ones. The PGlite stub now behaves like a new project, and a test
+  checks the grants and runs a function as service_role. Applied live; the seed (sample colleges) loaded.
+- Still to do: the first SAO account and the live e2e run.
 
 ## All 10 phases built. Waiting on Supabase
 - Create the project, put its keys in `.env.local`, `pnpm supabase db reset`, `pnpm db:types`.

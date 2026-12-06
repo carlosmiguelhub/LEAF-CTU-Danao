@@ -111,6 +111,42 @@ describe("schema", () => {
     ).toBe(true);
   });
 
+  it("gives the server role row access to every table and sequence, and nothing more", async () => {
+    const missing = (
+      await db.query<{ what: string }>(
+        `select 'table ' || c.relname as what from pg_class c join pg_namespace n on n.oid = c.relnamespace
+          where n.nspname = 'public'
+            and case when c.relkind in ('r', 'p')
+                then not has_table_privilege('service_role', c.oid, 'select, insert, update, delete') else false end
+         union all
+         select 'view ' || c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+          where n.nspname = 'public'
+            and case when c.relkind in ('v', 'm') then not has_table_privilege('service_role', c.oid, 'select') else false end
+         union all
+         select 'sequence ' || c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+          where n.nspname = 'public'
+            and case when c.relkind = 'S' then not has_sequence_privilege('service_role', c.oid, 'usage') else false end`,
+      )
+    ).rows.map((r) => r.what);
+    expect(missing).toEqual([]);
+    expect(
+      await one(
+        db,
+        `select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
+          where n.nspname = 'public'
+            and case when c.relkind in ('r', 'p') then has_table_privilege('service_role', c.oid, 'truncate') else false end`,
+      ),
+    ).toBe(0);
+    // As the server itself: a function that reads tables works.
+    await db.exec(`set role service_role`);
+    try {
+      await db.query(`select throttle_locked(array['probe'])`);
+      await db.query(`select count(*) from students`);
+    } finally {
+      await db.exec(`reset role`);
+    }
+  });
+
   it("generates section codes and requires 7-digit student IDs", async () => {
     const w = await world(db);
     expect(await one(db, `select code from sections where id = $1`, [w.section])).toBe("BSIT 3A Day");

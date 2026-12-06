@@ -5,9 +5,10 @@ import { PGlite } from "@electric-sql/pglite";
 const root = join(__dirname, "..", "..", "supabase");
 
 /**
- * What Supabase provides before our migrations run: its roles, the auth.users table, and its default grants,
- * which hand every new table, sequence and function in public to the browser roles. The migrations must take
- * those back (tests/db/schema.test.ts checks they do).
+ * What Supabase provides before our migrations run: its roles, the auth.users table, and the worst of its
+ * default grants for us. Older projects hand every new table, sequence and function in public to the browser
+ * roles: the migrations must take those back. Newer projects give the server role (service_role) no table
+ * access at all: the migrations must grant what the server needs. tests/db/schema.test.ts checks both.
  */
 const SUPABASE_STUBS = `
   create role anon nologin;
@@ -16,8 +17,8 @@ const SUPABASE_STUBS = `
   create schema auth;
   create table auth.users (id uuid primary key default gen_random_uuid(), email text);
   grant usage on schema public to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant all on sequences to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `;
 
