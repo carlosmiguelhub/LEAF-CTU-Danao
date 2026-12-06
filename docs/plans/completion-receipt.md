@@ -11,6 +11,10 @@ each form's status. But that needs a computer and a search.
 
 ## What the student gets
 
+**The rule: there is a receipt only when every form is submitted.** Submitting one form, or four of five,
+gives no receipt, no Print and no PDF. Forms the student marked "Not my class" don't count. Neither do
+classes with no form in this period.
+
 1. **A receipt screen** at `/receipt` (bottom nav stays: it opens from Profile, from My Forms once
    everything is done, and from the "All done" screen):
    - CTU seal and LEAF, "Evaluation complete";
@@ -22,10 +26,18 @@ each form's status. But that needs a computer and a search.
    - "Issued Dec 6, 2026, 2:20 PM".
 
    It is sized to fit one phone screen, so a screenshot works as a copy.
-2. **Download PDF**: the same receipt as a one-page PDF (A6, phone friendly), to keep in the phone's
-   Downloads or print if the office asks. Filename `LEAF-receipt-<StudentID>-<term>.pdf`.
-3. **Before everything is done**, the page shows "3 of 5 forms submitted", the classes still left and a
-   Continue button. It shows no code, so it can't pass for proof.
+2. **Save or print**, both shown only once every form is submitted:
+   - **Download PDF**: the same receipt as a one-page PDF (A6, phone friendly), to keep in the phone's
+     Downloads. Filename `LEAF-receipt-<StudentID>-<term>.pdf`.
+   - **Print**: the browser's print dialog with a print stylesheet. It prints the receipt alone, without
+     the bottom nav or buttons. On a phone the same dialog also offers "Save as PDF".
+3. **Before every form is submitted**, the page is a checklist, not a receipt:
+   - "3 of 5 forms submitted. Finish the rest to get your receipt.";
+   - the classes still left, and a Continue button;
+   - no code, no "Evaluation complete", no Download PDF and no Print, so it can't pass for proof.
+
+   The PDF link also refuses on the server (it sends the student back to `/receipt`), so typing the
+   address doesn't get around the rule. A test covers it.
 
 What it never shows: scores, answers, the comment, or anything about other students. This keeps the
 hard rule "Never show a student their score".
@@ -68,7 +80,10 @@ A screenshot can be edited, so the code is what makes the receipt trustworthy.
    - from the Done page: "View my receipt" when all forms are done;
    - from My Forms: a "Get your receipt" card when all forms are done;
    - from Profile: a "Completion receipt" row.
+   - The page shows "Download PDF" and "Print" only when `receiptView` says complete. Print calls
+     `window.print()`; a `print:` stylesheet hides the nav and the buttons.
 4. **PDF** route `src/app/(student)/receipt/pdf/route.ts`, built like the reports:
+   - it calls `requireStudent()`, then refuses (redirects to `/receipt`) unless every form is submitted;
    - `@react-pdf/renderer`, built-in fonts, `pdfText()`, `Cache-Control: no-store`;
    - it uses the CTU seal as a PNG, since react-pdf can't read webp: add `src/assets/ctu-seal.png`;
    - make sure the service worker never caches `/receipt` (it caches the app shell only; add a test or a
@@ -83,7 +98,13 @@ A screenshot can be edited, so the code is what makes the receipt trustworthy.
    - add `RECEIPT_SECRET` to `.env.example`, `.env.local`, the CI workflow and later Vercel;
    - if it is missing, fail with a clear "not configured" error, as the other secrets do.
 7. **Tests**:
-   - unit tests (code, view, Zod);
+   - unit tests (code, view, Zod); `receiptView` cases:
+     - 0 of 5, 1 of 5 and 4 of 5: not complete, no code;
+     - 5 of 5: complete;
+     - 4 submitted plus 1 "Not my class": complete;
+     - a voided form: not complete;
+   - e2e: with 1 of 2 forms submitted, `/receipt` shows no Print or Download and `/receipt/pdf`
+     redirects back;
    - a PGlite test that the receipt read never returns a score;
    - e2e: finish all forms, open `/receipt`, read the code, sign in as the SAO, check it and get
      "Matches".
