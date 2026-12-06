@@ -1,6 +1,7 @@
 /* GENERATED from the Stitch design systems. Edit the table in scripts/gen-tokens.mjs and run `node scripts/gen-tokens.mjs src/styles`. See CLAUDE.md > Design. */
-/* SAO side: Slate light (Design/stitch_leaf_sao_admin_portal/leaf_sao_design_system.md). */
+/* SAO side: Slate light and dark (Design/stitch_leaf_sao_admin_portal/leaf_sao_design_system.md). */
 .theme-sao {
+  color-scheme: light;
   --leaf-color-primary: #7b50d9;
   --leaf-color-on-primary: #ffffff;
   --leaf-color-primary-soft: #f2f0ff;
@@ -111,4 +112,78 @@
   --leaf-text-mono-sm--ls: 0px;
   --leaf-text-mono-sm--fw: 500;
   --leaf-duration-surface-enter: 200ms;
+}
+
+/* Dark on screen: chosen, or the system's when nothing is chosen (src/lib/theme.ts). Print stays light. */
+@media screen {
+  :root[data-theme="dark"] .theme-sao {
+    color-scheme: dark;
+    --leaf-color-primary: #a68af2;
+    --leaf-color-on-primary: #160a33;
+    --leaf-color-primary-soft: #2b2348;
+    --leaf-color-on-primary-soft: #d6caff;
+    --leaf-color-secondary: #d5d9e0;
+    --leaf-color-on-secondary: #14171c;
+    --leaf-color-tertiary: #e0a54b;
+    --leaf-color-on-tertiary: #232323;
+    --leaf-color-background: #0f1216;
+    --leaf-color-on-background: #e4e7ec;
+    --leaf-color-surface: #171b21;
+    --leaf-color-on-surface: #e4e7ec;
+    --leaf-color-surface-2: #1f242b;
+    --leaf-color-on-surface-2: #e4e7ec;
+    --leaf-color-ink: #e4e7ec;
+    --leaf-color-ink-2: #a2a8b2;
+    --leaf-color-line: #323943;
+    --leaf-color-inverse: #e4e7ec;
+    --leaf-color-on-inverse: #171b21;
+    --leaf-color-success: #4fc27a;
+    --leaf-color-on-success: #06140b;
+    --leaf-color-success-soft: #12301f;
+    --leaf-color-on-success-soft: #8fddaa;
+    --leaf-color-warning: #e8a33a;
+    --leaf-color-on-warning: #0d0d0d;
+    --leaf-color-warning-soft: #33260f;
+    --leaf-color-on-warning-soft: #f2c37a;
+    --leaf-color-danger: #f07470;
+    --leaf-color-on-danger: #1a0505;
+    --leaf-color-danger-soft: #3a1716;
+    --leaf-color-on-danger-soft: #f5a9a6;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-sao {
+    color-scheme: dark;
+    --leaf-color-primary: #a68af2;
+    --leaf-color-on-primary: #160a33;
+    --leaf-color-primary-soft: #2b2348;
+    --leaf-color-on-primary-soft: #d6caff;
+    --leaf-color-secondary: #d5d9e0;
+    --leaf-color-on-secondary: #14171c;
+    --leaf-color-tertiary: #e0a54b;
+    --leaf-color-on-tertiary: #232323;
+    --leaf-color-background: #0f1216;
+    --leaf-color-on-background: #e4e7ec;
+    --leaf-color-surface: #171b21;
+    --leaf-color-on-surface: #e4e7ec;
+    --leaf-color-surface-2: #1f242b;
+    --leaf-color-on-surface-2: #e4e7ec;
+    --leaf-color-ink: #e4e7ec;
+    --leaf-color-ink-2: #a2a8b2;
+    --leaf-color-line: #323943;
+    --leaf-color-inverse: #e4e7ec;
+    --leaf-color-on-inverse: #171b21;
+    --leaf-color-success: #4fc27a;
+    --leaf-color-on-success: #06140b;
+    --leaf-color-success-soft: #12301f;
+    --leaf-color-on-success-soft: #8fddaa;
+    --leaf-color-warning: #e8a33a;
+    --leaf-color-on-warning: #0d0d0d;
+    --leaf-color-warning-soft: #33260f;
+    --leaf-color-on-warning-soft: #f2c37a;
+    --leaf-color-danger: #f07470;
+    --leaf-color-on-danger: #1a0505;
+    --leaf-color-danger-soft: #3a1716;
+    --leaf-color-on-danger-soft: #f5a9a6;
+  }
 }

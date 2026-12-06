@@ -242,6 +242,23 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
 - **Top bar:** the active period and its status (`PeriodBadge`, links to Evaluation Periods), from
   `AdminTopBar`. `activePeriod()` is wrapped in React `cache()` so it runs once per request.
 
+## Light and dark mode — 2026-12-06
+- **Choices:** System (default), Light or Dark.
+  - Students choose on Profile > Appearance; the SAO in the sidebar's bottom card (Theme).
+  - Sign-in pages follow the saved choice or the system.
+- **Colours:** a dark palette for each side in `scripts/gen-tokens.mjs`. The generated CSS applies dark on screen
+  for `html[data-theme="dark"]` or a dark system setting; print stays light.
+- **How the choice is kept:** cookie `leaf-theme`, applied by an inline script before the first paint
+  (`src/lib/theme.ts`); `<ThemeSwitch>` in `src/components/ui/`.
+- **Other changes:**
+  - The drawer backdrop is now a black wash (it used `inverse`, which is light in dark mode).
+  - The phone status bar colour follows the system setting.
+- **Tests:**
+  - `tests/unit/tokens.test.ts`: 78 contrast checks (WCAG AA) over both sides in both modes, plus the
+    print-stays-light rule;
+  - `src/lib/theme.test.ts`;
+  - e2e `theme.spec.ts`: system dark, a saved choice on both sides, a bad cookie, the switch with reload.
+
 ## Completion receipt — 2026-12-06
 - **Student:** `/receipt` (from the Done screen, My Forms when all done, and Profile).
   - Shows name, Student ID, section, the period, each class with its submission time, and a code

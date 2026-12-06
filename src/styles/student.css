@@ -1,6 +1,7 @@
 /* GENERATED from the Stitch design systems. Edit the table in scripts/gen-tokens.mjs and run `node scripts/gen-tokens.mjs src/styles`. See CLAUDE.md > Design. */
-/* Student side: Material 3 light (Design/stitch_ctu_danao_leaf_portal/leaf_m3_design_system.md). */
+/* Student side: Material 3 light and dark (Design/stitch_ctu_danao_leaf_portal/leaf_m3_design_system.md). */
 .theme-student {
+  color-scheme: light;
   --leaf-color-primary: #6750a4;
   --leaf-color-on-primary: #ffffff;
   --leaf-color-primary-container: #eaddff;
@@ -110,4 +111,82 @@
   --leaf-text-label-sm--ls: 0.5px;
   --leaf-text-label-sm--fw: 500;
   --leaf-duration-surface-enter: 250ms;
+}
+
+/* Dark on screen: chosen, or the system's when nothing is chosen (src/lib/theme.ts). Print stays light. */
+@media screen {
+  :root[data-theme="dark"] .theme-student {
+    color-scheme: dark;
+    --leaf-color-primary: #d0bcff;
+    --leaf-color-on-primary: #381e72;
+    --leaf-color-primary-container: #4f378b;
+    --leaf-color-on-primary-container: #eaddff;
+    --leaf-color-secondary: #ccc2dc;
+    --leaf-color-on-secondary: #332d41;
+    --leaf-color-secondary-container: #4a4458;
+    --leaf-color-on-secondary-container: #e8def8;
+    --leaf-color-tertiary: #efb8c8;
+    --leaf-color-on-tertiary: #492532;
+    --leaf-color-tertiary-container: #633b48;
+    --leaf-color-on-tertiary-container: #ffd8e4;
+    --leaf-color-error: #f2b8b5;
+    --leaf-color-on-error: #601410;
+    --leaf-color-error-container: #8c1d18;
+    --leaf-color-on-error-container: #f9dedc;
+    --leaf-color-surface: #141218;
+    --leaf-color-on-surface: #e6e0e9;
+    --leaf-color-on-surface-variant: #cac4d0;
+    --leaf-color-surface-container-low: #1d1b20;
+    --leaf-color-surface-container: #211f26;
+    --leaf-color-surface-container-high: #2b2930;
+    --leaf-color-surface-container-highest: #36343b;
+    --leaf-color-outline: #938f99;
+    --leaf-color-outline-variant: #49454f;
+    --leaf-color-success: #8bd59c;
+    --leaf-color-on-success: #003919;
+    --leaf-color-success-container: #0f5224;
+    --leaf-color-on-success-container: #c4eed0;
+    --leaf-color-warning: #f9bc48;
+    --leaf-color-on-warning: #422c00;
+    --leaf-color-warning-container: #5e4200;
+    --leaf-color-on-warning-container: #ffdea4;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-student {
+    color-scheme: dark;
+    --leaf-color-primary: #d0bcff;
+    --leaf-color-on-primary: #381e72;
+    --leaf-color-primary-container: #4f378b;
+    --leaf-color-on-primary-container: #eaddff;
+    --leaf-color-secondary: #ccc2dc;
+    --leaf-color-on-secondary: #332d41;
+    --leaf-color-secondary-container: #4a4458;
+    --leaf-color-on-secondary-container: #e8def8;
+    --leaf-color-tertiary: #efb8c8;
+    --leaf-color-on-tertiary: #492532;
+    --leaf-color-tertiary-container: #633b48;
+    --leaf-color-on-tertiary-container: #ffd8e4;
+    --leaf-color-error: #f2b8b5;
+    --leaf-color-on-error: #601410;
+    --leaf-color-error-container: #8c1d18;
+    --leaf-color-on-error-container: #f9dedc;
+    --leaf-color-surface: #141218;
+    --leaf-color-on-surface: #e6e0e9;
+    --leaf-color-on-surface-variant: #cac4d0;
+    --leaf-color-surface-container-low: #1d1b20;
+    --leaf-color-surface-container: #211f26;
+    --leaf-color-surface-container-high: #2b2930;
+    --leaf-color-surface-container-highest: #36343b;
+    --leaf-color-outline: #938f99;
+    --leaf-color-outline-variant: #49454f;
+    --leaf-color-success: #8bd59c;
+    --leaf-color-on-success: #003919;
+    --leaf-color-success-container: #0f5224;
+    --leaf-color-on-success-container: #c4eed0;
+    --leaf-color-warning: #f9bc48;
+    --leaf-color-on-warning: #422c00;
+    --leaf-color-warning-container: #5e4200;
+    --leaf-color-on-warning-container: #ffdea4;
+  }
 }

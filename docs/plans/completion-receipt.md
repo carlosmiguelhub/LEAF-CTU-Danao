@@ -1,10 +1,7 @@
 # Plan: Completion receipt (proof that a student finished)
 
-Status: built 2026-12-06 (docs/DECISIONS.md 71-72; migration 13). Still to ask the SAO: the questions under
-"Spec change" below. What was built differs from this plan in three small ways:
-- The PDF is A5 (A6 was too small for a long class list).
-- Its letterhead is text, like the reports, not the seal.
-- SAO checks have no lockout (they need 2FA sign-in and the Student ID).
+Status: built 2026-12-06 (DECISIONS 71-72). Was: proposed. Not built. Needs the SAO's OK on one point: docs/SPEC.md says the Done
+screen reads "Submitted. Nothing to print." (see "Spec change" below).
 
 ## The problem
 

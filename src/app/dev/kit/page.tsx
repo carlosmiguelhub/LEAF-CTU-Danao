@@ -16,6 +16,7 @@ import { PasswordInput } from "@/components/sao/PasswordInput";
 import { Sidebar } from "@/components/sao/Sidebar";
 import { StatCard } from "@/components/sao/StatCard";
 import { TopBar } from "@/components/sao/TopBar";
+import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 
 export const metadata = { title: "Component kit" };
 
@@ -45,7 +46,12 @@ export default function KitPage() {
     <div className="flex flex-col">
       {/* ---------- Student (Material 3) ---------- */}
       <section className="theme-student bg-surface-container-high px-6 py-10 font-body text-on-surface">
-        <h1 className="mb-6 font-headline text-headline-sm">Student kit · Material 3</h1>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="font-headline text-headline-sm">Student kit · Material 3</h1>
+          <div className="w-72">
+            <ThemeSwitch side="student" />
+          </div>
+        </div>
         <div className="flex flex-wrap items-start gap-10">
           {/* transform makes the fixed BottomNav sit inside this phone frame */}
           <div className="relative h-[760px] w-[390px] [transform:translateZ(0)] overflow-y-auto bg-surface shadow-sm">

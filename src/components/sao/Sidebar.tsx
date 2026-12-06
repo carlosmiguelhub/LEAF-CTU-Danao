@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CampusSeal } from "@/components/ui/CampusSeal";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/Icon";
+import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { SAO_NAV_GROUPS, isActive } from "./nav";
 
 export type SidebarAdmin = { name: string; title?: string | null };
@@ -77,6 +78,10 @@ export function Sidebar({
               <span className="truncate font-label text-label-sm text-ink-2">{admin.title || "SAO Admin"}</span>
             </span>
           </Link>
+          <div className="flex items-center justify-between gap-2 px-1.5">
+            <span className="font-label text-label-md text-ink-2">Theme</span>
+            <ThemeSwitch side="sao" compact />
+          </div>
           {signOut && (
             <form action={signOut}>
               <button

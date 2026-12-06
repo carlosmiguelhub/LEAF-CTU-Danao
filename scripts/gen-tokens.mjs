@@ -146,6 +146,78 @@ const sao = {
   motion: { "surface-enter": "200ms" },
 };
 
+/** Student dark: the Material 3 baseline dark scheme for #6750A4, with success and warning in the same tones. */
+const studentDark = {
+  primary: "#D0BCFF",
+  "on-primary": "#381E72",
+  "primary-container": "#4F378B",
+  "on-primary-container": "#EADDFF",
+  secondary: "#CCC2DC",
+  "on-secondary": "#332D41",
+  "secondary-container": "#4A4458",
+  "on-secondary-container": "#E8DEF8",
+  tertiary: "#EFB8C8",
+  "on-tertiary": "#492532",
+  "tertiary-container": "#633B48",
+  "on-tertiary-container": "#FFD8E4",
+  error: "#F2B8B5",
+  "on-error": "#601410",
+  "error-container": "#8C1D18",
+  "on-error-container": "#F9DEDC",
+  surface: "#141218",
+  "on-surface": "#E6E0E9",
+  "on-surface-variant": "#CAC4D0",
+  "surface-container-low": "#1D1B20",
+  "surface-container": "#211F26",
+  "surface-container-high": "#2B2930",
+  "surface-container-highest": "#36343B",
+  outline: "#938F99",
+  "outline-variant": "#49454F",
+  success: "#8BD59C",
+  "on-success": "#003919",
+  "success-container": "#0F5224",
+  "on-success-container": "#C4EED0",
+  warning: "#F9BC48",
+  "on-warning": "#422C00",
+  "warning-container": "#5E4200",
+  "on-warning-container": "#FFDEA4",
+};
+
+/** SAO dark: Slate at night. Same names; primary lightened so text and buttons keep their contrast. */
+const saoDark = {
+  primary: "#A68AF2",
+  "on-primary": "#160A33",
+  "primary-soft": "#2B2348",
+  "on-primary-soft": "#D6CAFF",
+  secondary: "#D5D9E0",
+  "on-secondary": "#14171C",
+  tertiary: "#E0A54B",
+  "on-tertiary": "#232323",
+  background: "#0F1216",
+  "on-background": "#E4E7EC",
+  surface: "#171B21",
+  "on-surface": "#E4E7EC",
+  "surface-2": "#1F242B",
+  "on-surface-2": "#E4E7EC",
+  ink: "#E4E7EC",
+  "ink-2": "#A2A8B2",
+  line: "#323943",
+  inverse: "#E4E7EC",
+  "on-inverse": "#171B21",
+  success: "#4FC27A",
+  "on-success": "#06140B",
+  "success-soft": "#12301F",
+  "on-success-soft": "#8FDDAA",
+  warning: "#E8A33A",
+  "on-warning": "#0D0D0D",
+  "warning-soft": "#33260F",
+  "on-warning-soft": "#F2C37A",
+  danger: "#F07470",
+  "on-danger": "#1A0505",
+  "danger-soft": "#3A1716",
+  "on-danger-soft": "#F5A9A6",
+};
+
 const union = (k) => [...new Set([...Object.keys(student[k]), ...Object.keys(sao[k])])];
 const r = (n) => (n === "DEFAULT" ? "" : `-${n}`);
 const head =
@@ -165,22 +237,60 @@ for (const x of union("text")) {
 t += `  --duration-state-change: 120ms;\n  --duration-surface-enter: var(--leaf-duration-surface-enter);\n  --duration-surface-exit: 150ms;\n  --ease-state-change: ease-out;\n  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);\n  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);\n}\n`;
 writeFileSync(`${out}/tokens.css`, t);
 
-function side(name, cls, sys, comment) {
-  let s = head + `/* ${comment} */\n.${cls} {\n`;
-  for (const [k, v] of Object.entries(sys.colors)) s += `  --leaf-color-${k}: ${v};\n`;
-  for (const [k, v] of Object.entries(sys.radius)) s += `  --leaf-radius${r(k)}: ${v};\n`;
-  for (const [k, v] of Object.entries(sys.spacing)) s += `  --leaf-spacing-${k}: ${v};\n`;
-  for (const [k, v] of Object.entries(sys.fonts)) s += `  --leaf-font-${k}: ${v}, system-ui, sans-serif;\n`;
+function side(name, cls, sys, dark, comment) {
+  let s =
+    head +
+    `/* ${comment} */
+.${cls} {
+  color-scheme: light;
+`;
+  for (const [k, v] of Object.entries(sys.colors))
+    s += `  --leaf-color-${k}: ${v};
+`;
+  for (const [k, v] of Object.entries(sys.radius))
+    s += `  --leaf-radius${r(k)}: ${v};
+`;
+  for (const [k, v] of Object.entries(sys.spacing))
+    s += `  --leaf-spacing-${k}: ${v};
+`;
+  for (const [k, v] of Object.entries(sys.fonts))
+    s += `  --leaf-font-${k}: ${v}, system-ui, sans-serif;
+`;
   for (const [k, [size, lh, ls, fw]] of Object.entries(sys.text))
-    s += `  --leaf-text-${k}: ${size};\n  --leaf-text-${k}--lh: ${lh};\n  --leaf-text-${k}--ls: ${ls};\n  --leaf-text-${k}--fw: ${fw};\n`;
-  s += `  --leaf-duration-surface-enter: ${sys.motion["surface-enter"]};\n}\n`;
+    s += `  --leaf-text-${k}: ${size};
+  --leaf-text-${k}--lh: ${lh};
+  --leaf-text-${k}--ls: ${ls};
+  --leaf-text-${k}--fw: ${fw};
+`;
+  s += `  --leaf-duration-surface-enter: ${sys.motion["surface-enter"]};
+}
+`;
+  // Dark: chosen (html[data-theme="dark"], set from the leaf-theme cookie), or the system's when nothing is chosen.
+  // Screens only: printing (the receipt) always uses the light colours, so text stays dark on paper.
+  if (Object.keys(dark).sort().join() !== Object.keys(sys.colors).sort().join())
+    throw new Error(`${name}: the dark palette must set exactly the light palette's colours`);
+  const vars = (indent) =>
+    `${indent}color-scheme: dark;\n` +
+    Object.entries(dark)
+      .map(([k, v]) => `${indent}--leaf-color-${k}: ${v};\n`)
+      .join("");
+  s += `\n/* Dark on screen: chosen, or the system's when nothing is chosen (src/lib/theme.ts). Print stays light. */\n`;
+  s += `@media screen {\n  :root[data-theme="dark"] .${cls} {\n${vars("    ")}  }\n}\n`;
+  s += `@media screen and (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) .${cls} {\n${vars("    ")}  }\n}\n`;
   writeFileSync(`${out}/${name}.css`, s);
 }
 side(
   "student",
   "theme-student",
   student,
-  "Student side: Material 3 light (Design/stitch_ctu_danao_leaf_portal/leaf_m3_design_system.md).",
+  studentDark,
+  "Student side: Material 3 light and dark (Design/stitch_ctu_danao_leaf_portal/leaf_m3_design_system.md).",
 );
-side("sao", "theme-sao", sao, "SAO side: Slate light (Design/stitch_leaf_sao_admin_portal/leaf_sao_design_system.md).");
+side(
+  "sao",
+  "theme-sao",
+  sao,
+  saoDark,
+  "SAO side: Slate light and dark (Design/stitch_leaf_sao_admin_portal/leaf_sao_design_system.md).",
+);
 console.log("ok");

@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/student/BottomNav";
 import { Card } from "@/components/student/Card";
 import { StudentFrame } from "@/components/student/StudentFrame";
 import { Icon } from "@/components/ui/Icon";
+import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { currentSections, requireStudent } from "@/lib/auth/student";
 import { readTurnstile } from "@/lib/auth/turnstile";
 import { ChangePasswordForm } from "../_forms/ChangePasswordForm";
@@ -63,6 +64,14 @@ export default async function ProfilePage() {
           </span>
           <Icon name="chevron_right" className="text-[24px] text-on-surface-variant" />
         </Link>
+
+        <Card as="section">
+          <h2 className="font-title text-title-md text-on-surface">Appearance</h2>
+          <ThemeSwitch side="student" />
+          <p className="font-body text-body-sm text-on-surface-variant">
+            System follows your phone&apos;s light or dark setting.
+          </p>
+        </Card>
 
         <Card as="section">
           <h2 className="font-title text-title-md text-on-surface">Change password</h2>

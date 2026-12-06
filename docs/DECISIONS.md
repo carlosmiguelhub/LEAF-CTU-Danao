@@ -196,3 +196,10 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     A form voided after the receipt changes the code, so the old screenshot stops matching. Each check is
     audit-logged (`receipt.check`). No lockout on checks: only signed-in SAO (with 2FA) can make them, and each
     needs the Student ID too. The PDF letterhead is text, like the reports (react-pdf can't read the webp seal).
+73. **Light and dark mode** (docs/plans/light-dark-mode.md). Both sides, three choices: System (the default),
+    Light, Dark. The choice is a plain cookie `leaf-theme` (light/dark; no cookie = System), not httpOnly and
+    holding no student data, so a tiny inline script in <head> can apply it before the first paint (no white
+    flash) without making every page dynamic. Dark colours apply on screens only, so a printed receipt stays
+    dark-on-white. PDFs and CSVs are unaffected. Student dark = the Material 3 baseline dark scheme; SAO dark =
+    a dark Slate with a lighter primary (#A68AF2) so buttons and links keep 4.5:1. The phone status bar follows
+    the system setting only (the manifest can't read the cookie).

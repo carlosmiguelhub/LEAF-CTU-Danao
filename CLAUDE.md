@@ -71,6 +71,12 @@ pnpm db:types regenerates src/lib/db/database.types.ts from the project.
   them under .theme-student and src/styles/sao.css under .theme-sao. The
   route-group layouts put the theme class on their wrapper.
   Never hard-code hex colours in components.
+- Light and dark mode: each side has a light and a dark palette in
+  scripts/gen-tokens.mjs (run it, then prettier). Dark applies on screen
+  when html[data-theme="dark"] or, with no choice, the system is dark;
+  print stays light. The choice is the leaf-theme cookie (src/lib/theme.ts),
+  set by <ThemeSwitch> (Profile, SAO sidebar). tests/unit/tokens.test.ts
+  checks contrast in both modes: run it after changing a colour.
 - Brand mark: the CTU seal beside the word LEAF, via <CampusSeal size={n}/>
   (src/components/ui/CampusSeal.tsx, src/assets/ctu-seal.webp; source image in Design/).
 - Icons: Material Symbols via <Icon name="..."/> (src/components/ui/Icon.tsx).

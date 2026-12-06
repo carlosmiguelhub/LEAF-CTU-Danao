@@ -35,7 +35,7 @@ export function Drawer({
         href={closeHref}
         scroll={false}
         aria-label="Close"
-        className="absolute inset-0 bg-inverse/30"
+        className="absolute inset-0 bg-black/40"
         tabIndex={-1}
       />
       <aside
