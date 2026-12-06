@@ -148,8 +148,15 @@ export function RatingForm({
   function typeComment(text: string) {
     setComment(text);
     touched.current.add("comment");
+    // Kept on the phone at once, so a reload or a closed tab right after typing loses nothing (reopening sends
+    // it); only the trip to the server waits for a pause in typing.
+    const c: Change = { kind: "comment", text };
+    void recordChange(draft, c);
     if (commentTimer.current) clearTimeout(commentTimer.current);
-    commentTimer.current = setTimeout(() => sync({ kind: "comment", text }), 800);
+    commentTimer.current = setTimeout(() => {
+      commentTimer.current = null;
+      queue.current!.put(queueKey(c), sendChange(draft, c));
+    }, 800);
   }
 
   async function submit() {

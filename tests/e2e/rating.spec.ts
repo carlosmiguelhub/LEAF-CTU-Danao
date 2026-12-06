@@ -205,7 +205,22 @@ test.describe("with a real Supabase", () => {
     await expect(page.getByText("30 of 30 rated")).toBeVisible();
     await page.getByLabel(/Comments or suggestions/).fill("Clear and patient.");
 
-    // Answers survive a reload (autosaved).
+    // Answers and the comment survive a reload (autosaved). "Saved" already shows from the answers, so wait
+    // for the comment itself to reach the server (it is sent after a pause in typing).
+    await expect
+      .poll(
+        async () =>
+          (
+            ok(
+              await sb()
+                .from("comments")
+                .select("body, responses!inner(enrolments!inner(student_id))")
+                .eq("responses.enrolments.student_id", ids.student!),
+            ) as { body: string }[]
+          )[0]?.body ?? null,
+        { timeout: 15_000 },
+      )
+      .toBe("Clear and patient.");
     await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
     await page.reload();
     await expect(page.getByText("Step 4 of 4 · Review")).toBeVisible();
