@@ -1,4 +1,5 @@
 import "server-only";
+import { type Embedded, hasEmbedded } from "@/lib/db/embed";
 import { fetchAll } from "@/lib/db/fetch-all";
 import { db } from "@/lib/db/server";
 import { reportName } from "@/modules/sast/scoring";
@@ -346,7 +347,8 @@ type ClassRowDb = {
   subjects: { course_code: string; title: string } | null;
   instructors: { last_name: string; first_name: string; middle_initial: string | null } | null;
   enrolments: { count: number }[];
-  period_classes: { period_id: number }[];
+  /** One-to-one (a class is in at most one period): an object or null, not a list. */
+  period_classes: Embedded<{ period_id: number }>;
 };
 
 const CLASS_COLS =
@@ -359,7 +361,7 @@ const toClass = (c: ClassRowDb): ClassItem => ({
   title: c.subjects?.title ?? "",
   instructor: c.instructors ? reportName(c.instructors) : "",
   students: n(c.enrolments),
-  inPeriod: c.period_classes.length > 0,
+  inPeriod: hasEmbedded(c.period_classes),
 });
 
 export async function listClasses(p: RecordsParams, semester: number) {
