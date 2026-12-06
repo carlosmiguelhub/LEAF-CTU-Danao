@@ -51,7 +51,7 @@ If the phone can't connect:
 - Turn off any VPN on the computer.
 
 Over plain `http://` the phone can use the app but can't **install** it or use it **offline**. Phones only
-allow that over `https://`, so it needs the deployed site.
+allow that over `https://`, so it needs the deployed site (see "Deploy to Vercel" below).
 
 ### The production version
 
@@ -61,6 +61,36 @@ This is how the live site runs. Offline mode only works here.
 pnpm build
 pnpm start
 ```
+
+## Deploy to Vercel (staging)
+
+A real `https://` address, so phones can install LEAF and use it offline, and the nightly job closes
+periods. This uses the same **test** Supabase project and made-up data.
+
+1. Sign in at vercel.com with GitHub. **Add New → Project**, pick this repository, and keep the detected
+   settings (Next.js, pnpm).
+2. Before the first deploy, open **Environment Variables** and add every line of your `.env.local` except
+   `DEV_ORIGINS`:
+   - Use the **same values** for `BIRTHDATE_PEPPER` and `RECEIPT_SECRET`. A different pepper means no
+     imported birthdate matches. A different receipt secret means existing receipts stop matching.
+   - Turnstile's test keys are fine for staging; real keys come with production.
+3. **Deploy.** The functions run in Singapore (`sin1` in `vercel.json`), next to the Supabase project.
+4. The nightly close job (`vercel.json` → `crons`, 00:05 Manila time) works by itself: Vercel sends
+   `CRON_SECRET` with each call.
+5. Check the deployed site:
+   - On a phone: sign in, then **Add to Home Screen** or **Install**.
+   - On a computer: `/admin/login` with your authenticator code.
+
+Every `git push` to `main` deploys again. Each pull request gets its own preview address.
+
+Vercel's free Hobby plan is for personal, non-commercial use. It's fine for a demo. The real site for CTU
+needs more than this staging copy:
+- a Pro plan or the school's own Vercel account;
+- a separate Supabase project with real backups;
+- a CTU subdomain;
+- real Turnstile keys and new secrets;
+- two SAO accounts;
+- the real imports.
 
 ## Admin accounts
 
