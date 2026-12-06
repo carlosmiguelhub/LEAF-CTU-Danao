@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { LeafMark } from "@/components/ui/LeafMark";
+import { CampusSeal } from "@/components/ui/CampusSeal";
 
 type Props = {
-  /** Shows a back arrow instead of the LEAF mark (task screens like the rating form). */
+  /** Shows a back arrow instead of the CTU seal (task screens like the rating form). */
   back?: { href: string; label?: string };
-  /** Title next to the mark or back arrow. Defaults to "LEAF". */
+  /** Title next to the seal or back arrow. Defaults to "LEAF". */
   title?: string;
   /** Right-hand actions (icon buttons). */
   actions?: React.ReactNode;
@@ -25,9 +25,7 @@ export function AppBar({ back, title = "LEAF", actions }: Props) {
             <Icon name="arrow_back" />
           </Link>
         ) : (
-          <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-primary-container text-on-primary-container">
-            <LeafMark className="h-5 w-5" />
-          </div>
+          <CampusSeal size={36} />
         )}
         <span className="truncate font-title text-title-lg text-on-surface">{title}</span>
       </div>

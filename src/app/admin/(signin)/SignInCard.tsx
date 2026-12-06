@@ -1,7 +1,7 @@
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-names";
-import { LeafMark } from "@/components/ui/LeafMark";
+import { CampusSeal } from "@/components/ui/CampusSeal";
 
 /**
  * The card every sign-in step sits in. "brand" is the centred sign-in header (admin_login);
@@ -49,9 +49,7 @@ export function SignInCard({
         </header>
       ) : (
         <header className="flex flex-col items-center gap-3 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-            <LeafMark className="h-6 w-6" />
-          </div>
+          <CampusSeal size={64} />
           <div className="flex flex-col gap-1">
             <h1 className="font-headline text-headline-lg text-ink">{title}</h1>
             {subtitle && <div className="font-body text-body-sm text-ink-2">{subtitle}</div>}

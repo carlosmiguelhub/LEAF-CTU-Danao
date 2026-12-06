@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/Icon";
-import { LeafMark } from "@/components/ui/LeafMark";
+import { CampusSeal } from "@/components/ui/CampusSeal";
 import { SAO_NAV, isActive } from "./nav";
 
 export type ActivePeriod = { label: string; status: "open" | "draft" | "closed" } | null;
@@ -23,9 +23,7 @@ export function Sidebar({ period, current }: { period: ActivePeriod; current?: s
     <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col justify-between border-r border-line bg-surface p-4">
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-3 px-2 py-1">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-            <LeafMark className="h-5 w-5" />
-          </div>
+          <CampusSeal size={36} />
           <div className="flex flex-col">
             <span className="font-title text-title-md text-ink">LEAF SAO</span>
             <span className="font-label text-label-md text-ink-2">CTU Danao</span>
