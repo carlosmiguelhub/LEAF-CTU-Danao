@@ -117,6 +117,7 @@ export default function KitPage() {
         <div className="flex min-w-[1200px] border-t border-line">
           <div className="[&>aside]:static [&>aside]:h-auto">
             <Sidebar
+              embedded
               current="/admin/results"
               admin={{ name: "Sample Admin", title: "SAST Focal Person" }}
               signOut={kitSignOut}

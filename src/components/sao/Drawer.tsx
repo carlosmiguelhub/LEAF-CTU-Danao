@@ -31,13 +31,7 @@ export function Drawer({
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <Link
-        href={closeHref}
-        scroll={false}
-        aria-label="Close"
-        className="absolute inset-0 bg-black/40"
-        tabIndex={-1}
-      />
+      <Link href={closeHref} scroll={false} aria-label="Close" className="absolute inset-0 bg-black/40" tabIndex={-1} />
       <aside
         role="dialog"
         aria-modal="true"

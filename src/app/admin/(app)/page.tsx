@@ -57,7 +57,7 @@ export default async function DashboardPage() {
         title="Dashboard"
         subtitle={period ? `${period.label} · ${provisional ? "open" : "closed"}` : "Nothing to monitor yet"}
       />
-      <main className="flex max-w-[1200px] flex-col gap-6 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <section
           aria-label="Key metrics"
           className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-4"
@@ -239,8 +239,11 @@ export default async function DashboardPage() {
             ) : (
               <ul className="flex flex-col divide-y divide-line">
                 {activity.map((a) => (
-                  <li key={a.id} className="flex items-baseline justify-between gap-4 py-2">
-                    <span className="font-body text-body-md text-ink">
+                  <li
+                    key={a.id}
+                    className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                  >
+                    <span className="min-w-0 font-body text-body-md break-words text-ink">
                       <strong className="font-label text-label-lg">{a.who}</strong> {a.what}
                       {a.target && <span className="text-ink-2"> · {a.target}</span>}
                     </span>

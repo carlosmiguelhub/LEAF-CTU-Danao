@@ -361,11 +361,11 @@ export function ImportWizard({ semesters }: { semesters: Semester[] }) {
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       {/* 5. Action bar */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface px-6 py-4">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface px-4 py-4 sm:px-6">
         <span className="font-mono text-mono-md text-ink-2">
           {staged ? `${total.toLocaleString()} records staged` : "No file staged"}
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-3 max-sm:w-full sm:flex-row sm:items-center">
           <Button variant="secondary" icon="download" onClick={() => download(kind)}>
             Download {k.label.toLowerCase()} template
           </Button>

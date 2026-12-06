@@ -59,7 +59,7 @@ export default async function RecordsPage({
           </div>
         }
       />
-      <main className="flex max-w-[1200px] flex-col gap-5 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-5 p-4 sm:p-6 lg:p-8">
         <PillTabs
           tabs={TABS.map((t) => ({ key: t.key, label: t.label, href: recordsHref(p, { tab: t.key }) }))}
           current={p.tab}

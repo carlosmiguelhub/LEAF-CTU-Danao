@@ -15,7 +15,7 @@ docs/PROGRESS.md says which phase is done.
   cookie and session_version; src/proxy.ts renews the 2-hour idle clock.
   Passwords: scrypt (src/lib/auth/password.ts). Actions in
   src/app/(student)/actions.ts.
-- SAO admin: desktop web under /admin. Supabase Auth email + password,
+- SAO admin: web under /admin, designed for desktop and usable on any width. Supabase Auth email + password,
   mandatory TOTP 2FA (aal2), must choose own password on first sign-in.
   Steps: /admin/login -> /admin/setup-2fa (first time) or /admin/verify
   -> /admin/new-password. All Supabase Auth calls run in server actions;
@@ -66,6 +66,11 @@ pnpm db:types regenerates src/lib/db/database.types.ts from the project.
   #6750A4, Roboto, 390px frame, bottom nav: My Forms, Report a Problem, Profile).
 - SAO UI: Design/stitch_leaf_sao_admin_portal/ (Slate, primary #7B50D9,
   Inter + JetBrains Mono for numbers, 240px sidebar, 1440px).
+  Responsive (DECISIONS 76): from 1024px the sidebar sits beside the page and
+  collapses to a 72px icon rail (cookie leaf-sao-nav, components/sao/nav-state.ts);
+  below 1024px it is a slide-in menu behind the ☰ in <TopBar> (AdminShell.tsx).
+  DataTable rows turn into label/value cards below 768px. New SAO pages: main
+  padding p-4 sm:p-6 lg:p-8, filter fields w-full sm:w-N, grids grid-cols-1 sm:...
 - Both sides share token NAMES with different values. src/styles/tokens.css
   maps names to CSS variables (@theme inline); src/styles/student.css sets
   them under .theme-student and src/styles/sao.css under .theme-sao. The

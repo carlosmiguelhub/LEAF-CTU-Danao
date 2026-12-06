@@ -133,7 +133,7 @@ Teachers, subjects, classes and students can be added, edited or deleted by hand
 
 ## Mobile-first student side and PWA
 
-Most students rate on phones, so the student side should be built phone-first and installable as a PWA. The SAO side stays a normal desktop web app.
+Most students rate on phones, so the student side should be built phone-first and installable as a PWA. The SAO side stays a normal desktop web app, but works at any width: a collapsible sidebar on wide screens, a slide-in menu and stacked tables on phones and tablets (DECISIONS 76).
 
 ### Mobile layout (already proven in the reference)
 

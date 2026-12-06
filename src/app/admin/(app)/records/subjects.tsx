@@ -91,7 +91,7 @@ async function SubjectDrawer({ c }: { c: Ctx }) {
           defaultValue={item?.units ?? ""}
           mono
           inputMode="decimal"
-          className="w-32"
+          className="w-full sm:w-32"
         />
         <div>
           <SubmitButton icon="check">{item ? "Save changes" : "Add subject"}</SubmitButton>

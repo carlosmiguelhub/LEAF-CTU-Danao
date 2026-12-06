@@ -38,7 +38,7 @@ export default async function ImportsPage() {
   return (
     <>
       <AdminTopBar title="Imports" subtitle="Load instructors, subjects, classes and students for a term" />
-      <main className="flex max-w-[1200px] flex-col gap-6 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <ImportWizard semesters={semesters} />
 
         <section className="flex flex-col gap-3">

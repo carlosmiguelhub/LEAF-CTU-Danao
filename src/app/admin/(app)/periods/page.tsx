@@ -57,7 +57,7 @@ export default async function PeriodsPage({
           </Button>
         }
       />
-      <main className="flex max-w-[1200px] flex-col gap-6 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <section className="flex flex-wrap items-end justify-between gap-4 rounded-lg border border-line bg-surface p-5">
           <div className="flex flex-col gap-1">
             <h3 className="font-title text-title-md text-ink">Current semester</h3>
@@ -68,7 +68,7 @@ export default async function PeriodsPage({
           </div>
           {semesters.length > 0 && (
             <ActionForm action={setCurrentSemester} className="flex flex-wrap items-end gap-3">
-              <FormSelect name="semester" label="Change to" defaultValue={current?.id ?? ""} className="w-72">
+              <FormSelect name="semester" label="Change to" defaultValue={current?.id ?? ""} className="w-full sm:w-72">
                 {semesters.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}

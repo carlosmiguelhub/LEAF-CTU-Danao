@@ -57,7 +57,7 @@ export default async function InstructorPage({
         title="Instructor results"
         subtitle={`${period.label} · ${provisional ? "open, provisional" : "final"}`}
       />
-      <main className="flex max-w-[1200px] flex-col gap-6 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <Link href={back} className="inline-flex w-fit items-center gap-1.5 text-ink-2 hover:text-ink">
           <Icon name="arrow_back" className="text-[18px]" />
           <span className="font-label text-label-md">Back to Results</span>

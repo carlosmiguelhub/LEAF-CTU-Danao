@@ -69,7 +69,7 @@ export default async function ProgressPage({
     return (
       <>
         <AdminTopBar title="Progress" subtitle="Who has finished rating" />
-        <main className="flex max-w-[1200px] flex-col gap-4 p-8">
+        <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-4 p-4 sm:p-6 lg:p-8">
           <section className="flex flex-col items-start gap-3 rounded-lg border border-line bg-surface p-6">
             <h2 className="font-title text-title-lg text-ink">No evaluation period has opened yet</h2>
             <p className="font-body text-body-md text-ink-2">
@@ -117,14 +117,14 @@ export default async function ProgressPage({
         }
       />
       {period.status === "open" && <AutoRefresh seconds={60} />}
-      <main className="flex max-w-[1200px] flex-col gap-6 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <form
           method="get"
           action="/admin/progress"
           className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4"
         >
           {periods.length > 1 && (
-            <Select name="period" label="Period" defaultValue={period.id} className="w-72">
+            <Select name="period" label="Period" defaultValue={period.id} className="w-full sm:w-72">
               {periods.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label} ({o.status})
@@ -133,7 +133,7 @@ export default async function ProgressPage({
             </Select>
           )}
           {periods.length <= 1 && <input type="hidden" name="period" value={period.id} />}
-          <Select name="college" label="College" defaultValue={college?.id ?? ""} className="w-64">
+          <Select name="college" label="College" defaultValue={college?.id ?? ""} className="w-full sm:w-64">
             <option value="">All colleges</option>
             {perCollege.map((c) => (
               <option key={c.id} value={c.id}>
@@ -201,14 +201,17 @@ export default async function ProgressPage({
           </section>
         )}
 
-        <nav aria-label="View" className="flex gap-2 border-b border-line">
+        <nav
+          aria-label="View"
+          className="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)] sm:gap-2"
+        >
           {(["sections", "instructors"] as const).map((v) => (
             <Link
               key={v}
               href={progressHref(here, { view: v, section: null })}
               aria-current={p.view === v ? "page" : undefined}
               className={cx(
-                "-mb-px border-b-2 px-3 py-2 font-label text-label-lg",
+                "shrink-0 border-b-2 px-3 py-2 font-label text-label-lg whitespace-nowrap",
                 p.view === v ? "border-primary text-primary" : "border-transparent text-ink-2 hover:text-ink",
               )}
             >
@@ -303,7 +306,7 @@ function InstructorsTable({ rows }: { rows: InstructorProgress[] }) {
     (a, b) => percent(a.submitted, a.due) - percent(b.submitted, b.due) || a.name.localeCompare(b.name, "en"),
   );
   const columns: Column<InstructorProgress>[] = [
-    { key: "name", header: "Instructor", cell: (i) => i.name },
+    { key: "name", header: "Instructor", className: "md:min-w-48", cell: (i) => i.name },
     { key: "college", header: "College", cell: (i) => i.collegeCode },
     { key: "classes", header: "Classes", numeric: true, cell: (i) => i.classes },
     {

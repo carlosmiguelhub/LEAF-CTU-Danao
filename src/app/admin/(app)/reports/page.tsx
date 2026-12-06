@@ -42,7 +42,7 @@ export default async function ReportsPage({
     return (
       <>
         <AdminTopBar title="Reports" subtitle="SAST consolidated reports for each college" />
-        <main className="flex max-w-[1200px] flex-col gap-4 p-8">
+        <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-4 p-4 sm:p-6 lg:p-8">
           <section className="flex flex-col items-start gap-3 rounded-lg border border-line bg-surface p-6">
             <h2 className="font-title text-title-lg text-ink">Reports are ready once a period closes</h2>
             <p className="font-body text-body-md text-ink-2">
@@ -78,14 +78,14 @@ export default async function ReportsPage({
   return (
     <>
       <AdminTopBar title="Reports" subtitle={`SAST consolidated reports · ${period.label}`} />
-      <main className="flex max-w-[1200px] flex-col gap-6 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <form
           method="get"
           action="/admin/reports"
           className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4"
         >
           {closed.length > 1 ? (
-            <Select name="period" label="Period" defaultValue={period.id} className="w-72">
+            <Select name="period" label="Period" defaultValue={period.id} className="w-full sm:w-72">
               {closed.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label}
@@ -95,7 +95,7 @@ export default async function ReportsPage({
           ) : (
             <input type="hidden" name="period" value={period.id} />
           )}
-          <Select name="college" label="College" defaultValue={college?.id ?? ""} className="w-80">
+          <Select name="college" label="College" defaultValue={college?.id ?? ""} className="w-full sm:w-80">
             <option value="">All colleges</option>
             {colleges.map((c) => (
               <option key={c.id} value={c.id}>

@@ -218,6 +218,16 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   cookies, constant-time secret checks, security headers, no user-chosen redirect targets, service worker
   caches the shell only (production e2e), /dev pages 404 in production, PDF/CSV downloads logged and no-store.
 
+## SAO side responsive, collapsible sidebar — 2026-12-06
+- **Shell** (`components/sao/AdminShell.tsx`, `Sidebar.tsx`, `nav-state.ts`):
+  - wide screens: collapse to an icon rail, remembered in a cookie;
+  - below 1024px: a slide-in menu behind ☰ in the top bar.
+- **Pages:** the top bar wraps, and padding, filters, grids and tab bars adapt. DataTable shows cards on phones
+  (DECISIONS 76).
+- **Checked:** every SAO page at 390, 768, 1024 and 1440px against the test project. No page scrolls sideways.
+- **Tests:** unit tests for the cookie. The SAO first-sign-in e2e now collapses and expands the sidebar and
+  opens and closes the phone menu.
+
 ## Consolidated Report matches the SAO's template — 2026-12-06
 - **College PDF** (`src/modules/reports/college-pdf.tsx`, `pdf-common.tsx`), as in
   docs/templates/SAST-CONSOLIDATED-REPORT-TEMPLATE.md:

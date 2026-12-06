@@ -35,15 +35,18 @@ export default async function SettingsPage({
   return (
     <>
       <AdminTopBar title="Settings" subtitle="SAO accounts, sign-in and the audit log" />
-      <main className="flex max-w-[1200px] flex-col gap-6 p-8">
-        <nav aria-label="Settings" className="flex gap-2 border-b border-line">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
+        <nav
+          aria-label="Settings"
+          className="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)] sm:gap-2"
+        >
           {SETTINGS_TABS.map((t) => (
             <Link
               key={t.key}
               href={settingsHref(p, { tab: t.key })}
               aria-current={p.tab === t.key ? "page" : undefined}
               className={cx(
-                "-mb-px border-b-2 px-3 py-2 font-label text-label-lg",
+                "shrink-0 border-b-2 px-3 py-2 font-label text-label-lg whitespace-nowrap",
                 p.tab === t.key ? "border-primary text-primary" : "border-transparent text-ink-2 hover:text-ink",
               )}
             >
@@ -164,7 +167,7 @@ async function Accounts({ p, me }: { p: SettingsParams; me: Admin }) {
             <p className="font-body text-body-md text-ink-2">Change your own details on My profile.</p>
           ) : (
             <div className="flex flex-col gap-5">
-              <dl className="grid grid-cols-[140px_1fr] gap-x-4 gap-y-2 font-body text-body-md">
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-1 font-body text-body-md sm:grid-cols-[140px_1fr] sm:gap-y-2">
                 <dt className="font-label text-label-md text-ink-2">Title</dt>
                 <dd className="text-ink">{open.title ?? "—"}</dd>
                 <dt className="font-label text-label-md text-ink-2">2FA</dt>
@@ -361,7 +364,7 @@ async function AuditLog({ p }: { p: SettingsParams }) {
         className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4"
       >
         <input type="hidden" name="tab" value="audit" />
-        <Select name="area" label="Show" defaultValue={p.area ?? ""} className="w-72">
+        <Select name="area" label="Show" defaultValue={p.area ?? ""} className="w-full sm:w-72">
           <option value="">Everything</option>
           {AUDIT_AREAS.map((a) => (
             <option key={a.key} value={a.key}>

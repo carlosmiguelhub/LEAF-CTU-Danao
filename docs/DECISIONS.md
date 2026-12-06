@@ -226,3 +226,14 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
     signature block and VD legend stay after the last row (not on the SAO's page 1). The instructor PDF shares
     the letterhead and footer. The pictures are PNG data URIs in src/modules/reports/report-images.ts, made by
     scripts/gen-report-images.py, so the route handlers read no files at run time.
+
+76. **The SAO side works at any width, and its sidebar collapses** (refines SPEC "SAO side stays desktop").
+    - From 1024px: the sidebar sits beside the page and collapses to a 72px icon rail, with the labels kept
+      for screen readers and shown as tooltips. The choice is the plain cookie `leaf-sao-nav`, read by the
+      layout so the first paint has the right width.
+    - Below 1024px: the sidebar is a slide-in menu behind ☰ in the top bar. It closes on ×, the backdrop,
+      Escape or a link, and it can't be reached by keyboard or screen reader while closed.
+    - The top bar wraps; page padding shrinks; filter fields and two-column grids stack on phones; tab bars
+      scroll sideways.
+    - DataTable rows become "header: value" cards below 768px (CSS only, one DOM), so no page scrolls sideways
+      at 390px.

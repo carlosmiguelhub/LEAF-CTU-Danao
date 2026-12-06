@@ -115,7 +115,7 @@ async function StudentDrawer({ c }: { c: Ctx }) {
         {!item && <FormInput name="student_id" label="Student ID" mono inputMode="numeric" maxLength={7} required />}
         <FormInput name="last_name" label="Last name" defaultValue={item?.last_name} autoComplete="off" required />
         <FormInput name="first_name" label="First name" defaultValue={item?.first_name} autoComplete="off" required />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormInput
             name="middle_initial"
             label="Middle initial"

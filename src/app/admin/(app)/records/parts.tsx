@@ -49,10 +49,10 @@ export function FilterBar({
         defaultValue={c.p.q}
         placeholder={placeholder}
         maxLength={60}
-        className="min-w-64 flex-1"
+        className="flex-1 max-sm:basis-full sm:min-w-64"
       />
       {college && (
-        <Select name="college" label="College" defaultValue={c.p.college ?? ""} className="w-56">
+        <Select name="college" label="College" defaultValue={c.p.college ?? ""} className="w-full sm:w-56">
           <option value="">All colleges</option>
           {c.colleges.map((o) => (
             <option key={o.id} value={o.id}>
@@ -62,7 +62,7 @@ export function FilterBar({
         </Select>
       )}
       {semester && (
-        <Select name="semester" label="Term" defaultValue={c.semester ?? ""} className="w-64">
+        <Select name="semester" label="Term" defaultValue={c.semester ?? ""} className="w-full sm:w-64">
           {c.semesters.length === 0 && <option value="">No terms yet</option>}
           {c.semesters.map((s) => (
             <option key={s.id} value={s.id}>
@@ -194,7 +194,7 @@ export function GoneDrawer({ c }: { c: Ctx }) {
 /** Label/value rows for read-only facts in a drawer. */
 export function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[140px_1fr] gap-x-4 gap-y-2">
+    <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[140px_1fr] sm:gap-y-2">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="font-label text-label-md text-ink-2">{k}</dt>

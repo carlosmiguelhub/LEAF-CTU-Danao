@@ -9,7 +9,7 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const db = readDbConfig();
 const live = readAuthConfig() !== null && db !== null;
 
-test.skip(({ isMobile }) => isMobile, "the SAO site is desktop only");
+test.skip(({ isMobile }) => isMobile, "SAO pages run in the desktop project; the sign-in test also checks a phone width");
 
 test("an SAO page without a session goes to the sign-in page", async ({ page }) => {
   for (const path of [
@@ -117,6 +117,23 @@ test.describe("with a real Supabase", () => {
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+
+    // Wide screens: the sidebar collapses to icons and stays that way after a reload.
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+
+    // Phones: the sidebar is a slide-in menu behind ☰.
+    const wide = page.viewportSize()!;
+    await page.setViewportSize({ width: 390, height: 844 });
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    await expect(nav).toBeHidden();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(nav).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(nav).toBeHidden();
+    await page.setViewportSize(wide);
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);

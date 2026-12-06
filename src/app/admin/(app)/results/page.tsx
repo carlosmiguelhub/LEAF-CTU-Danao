@@ -48,7 +48,7 @@ export default async function ResultsPage({
     return (
       <>
         <AdminTopBar title="Results" subtitle="Instructor means and ratings" />
-        <main className="flex max-w-[1200px] flex-col gap-4 p-8">
+        <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-4 p-4 sm:p-6 lg:p-8">
           <section className="flex flex-col items-start gap-3 rounded-lg border border-line bg-surface p-6">
             <h2 className="font-title text-title-lg text-ink">No evaluation period has opened yet</h2>
             <p className="font-body text-body-md text-ink-2">Results appear once students start submitting forms.</p>
@@ -92,7 +92,7 @@ export default async function ResultsPage({
           </>
         }
       />
-      <main className="flex max-w-[1200px] flex-col gap-5 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-5 p-4 sm:p-6 lg:p-8">
         {provisional && (
           <Notice tone="warning">
             <strong>Provisional.</strong> This period is still open, so these means change as forms come in. They
@@ -126,7 +126,7 @@ export default async function ResultsPage({
           className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4"
         >
           {periods.length > 1 ? (
-            <Select name="period" label="Period" defaultValue={period.id} className="w-64">
+            <Select name="period" label="Period" defaultValue={period.id} className="w-full sm:w-64">
               {periods.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label} ({o.status})
@@ -136,7 +136,7 @@ export default async function ResultsPage({
           ) : (
             <input type="hidden" name="period" value={period.id} />
           )}
-          <Select name="college" label="College" defaultValue={college?.id ?? ""} className="w-48">
+          <Select name="college" label="College" defaultValue={college?.id ?? ""} className="w-full sm:w-48">
             <option value="">All colleges</option>
             {colleges.map((c) => (
               <option key={c.id} value={c.id}>
@@ -144,7 +144,7 @@ export default async function ResultsPage({
               </option>
             ))}
           </Select>
-          <Select name="program" label="Program" defaultValue={program?.id ?? ""} className="w-40">
+          <Select name="program" label="Program" defaultValue={program?.id ?? ""} className="w-full sm:w-40">
             <option value="">All programs</option>
             {programs
               .filter((x) => !college || x.collegeId === college.id)
@@ -154,11 +154,11 @@ export default async function ResultsPage({
                 </option>
               ))}
           </Select>
-          <Select name="show" label="Show" defaultValue={p.flagged ? "flagged" : ""} className="w-40">
+          <Select name="show" label="Show" defaultValue={p.flagged ? "flagged" : ""} className="w-full sm:w-40">
             <option value="">Everyone</option>
             <option value="flagged">Flagged only</option>
           </Select>
-          <Select name="sort" label="Order" defaultValue={p.sort} className="w-56">
+          <Select name="sort" label="Order" defaultValue={p.sort} className="w-full sm:w-56">
             {RESULTS_SORTS.map((s) => (
               <option key={s.key} value={s.key}>
                 {s.label}
@@ -172,7 +172,7 @@ export default async function ResultsPage({
             icon="search"
             placeholder="Instructor name or college code"
             defaultValue={p.q}
-            className="min-w-56 flex-1"
+            className="flex-1 max-sm:basis-full sm:min-w-56"
           />
           <Button type="submit" variant="secondary" icon="filter_list">
             Apply
@@ -233,6 +233,7 @@ function columns(periodId: number): Column<Numbered>[] {
     {
       key: "name",
       header: "Instructor",
+      className: "md:min-w-48",
       cell: (r) => (
         <span className="flex flex-col">
           <Link

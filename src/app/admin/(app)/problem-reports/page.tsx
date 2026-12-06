@@ -96,7 +96,7 @@ export default async function ProblemReportsPage({
         title="Problem Reports"
         subtitle={unsolved === 0 ? "Nothing waiting" : `${unsolved.toLocaleString()} unsolved`}
       />
-      <main className="flex max-w-[1200px] flex-col gap-4 p-8">
+      <main className="flex w-full max-w-[1200px] min-w-0 flex-col gap-4 p-4 sm:p-6 lg:p-8">
         <form
           method="get"
           action="/admin/problem-reports"
@@ -111,7 +111,7 @@ export default async function ProblemReportsPage({
             defaultValue={p.q}
             placeholder="Words in the message, or a typed Student ID"
             maxLength={60}
-            className="min-w-64 flex-1"
+            className="flex-1 max-sm:basis-full sm:min-w-64"
           />
           <Button type="submit" variant="secondary" icon="filter_list">
             Apply

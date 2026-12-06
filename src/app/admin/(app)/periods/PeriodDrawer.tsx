@@ -45,7 +45,7 @@ export function PeriodDrawer({
         closeHref={CLOSE}
       >
         <ActionForm action={createPeriod}>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormSelect name="term" label="Semester" defaultValue="1st">
               {TERMS.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -244,7 +244,7 @@ function DateFields({
   startFixed?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <FormInput
         name="opens"
         type="date"

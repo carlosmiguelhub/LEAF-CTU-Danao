@@ -18,18 +18,18 @@ export default async function ReceiptsPage() {
   return (
     <>
       <AdminTopBar title="Check a receipt" subtitle="Confirm that a student submitted every form" />
-      <main className="flex max-w-[720px] flex-col gap-6 p-8">
+      <main className="flex w-full max-w-[720px] min-w-0 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         {!configured && <Notice tone="danger">{RECEIPT_NOT_CONFIGURED}</Notice>}
         <section className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
           <div className="flex flex-col gap-1">
             <h2 className="font-title text-title-md text-ink">Student and code</h2>
             <p className="font-body text-body-sm text-ink-2">
-              Take the Student ID from the student&apos;s school ID, and the code from the receipt on their phone, PDF or
-              printout. Upper or lower case, spaces and dashes don&apos;t matter.
+              Take the Student ID from the student&apos;s school ID, and the code from the receipt on their phone, PDF
+              or printout. Upper or lower case, spaces and dashes don&apos;t matter.
             </p>
           </div>
           <ActionForm action={checkReceipt}>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormInput
                 name="studentId"
                 label="Student ID"

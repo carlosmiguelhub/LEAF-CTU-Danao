@@ -46,9 +46,11 @@ const LOOK = {
 export function ThemeSwitch({
   side,
   compact,
+  vertical,
 }: {
   side: "student" | "sao";
   /** Icons only (the SAO sidebar). */ compact?: boolean;
+  /** Stacked (the collapsed SAO sidebar). */ vertical?: boolean;
 }) {
   const current = useSyncExternalStore(
     subscribe,
@@ -57,7 +59,11 @@ export function ThemeSwitch({
   );
   const look = LOOK[side];
   return (
-    <div role="radiogroup" aria-label="Appearance" className={cx("flex", compact ? "gap-0.5" : "gap-1", look.group)}>
+    <div
+      role="radiogroup"
+      aria-label="Appearance"
+      className={cx("flex", vertical && "flex-col", compact ? "gap-0.5" : "gap-1", look.group)}
+    >
       {OPTIONS.map((o) => {
         const on = current === o.value;
         return (
