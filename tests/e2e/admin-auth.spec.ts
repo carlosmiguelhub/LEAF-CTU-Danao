@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { type Page, expect, test } from "@playwright/test";
 import { type SupabaseClient, createClient } from "@supabase/supabase-js";
+import jsQR from "jsqr";
 import { readAuthConfig } from "../../src/lib/auth/config";
 import { readDbConfig } from "../../src/lib/db/config";
 import { base32Decode, msToNextStep, totp } from "./support/totp";
@@ -9,7 +10,10 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const db = readDbConfig();
 const live = readAuthConfig() !== null && db !== null;
 
-test.skip(({ isMobile }) => isMobile, "SAO pages run in the desktop project; the sign-in test also checks a phone width");
+test.skip(
+  ({ isMobile }) => isMobile,
+  "SAO pages run in the desktop project; the sign-in test also checks a phone width",
+);
 
 test("an SAO page without a session goes to the sign-in page", async ({ page }) => {
   for (const path of [
@@ -105,7 +109,21 @@ test.describe("with a real Supabase", () => {
 
     await signIn(page, email, "Temp-password-1234");
     await expect(page).toHaveURL(/\/admin\/setup-2fa$/);
-    const key = base32Decode((await page.locator("code").textContent()) ?? "");
+    const typed = ((await page.locator("code").textContent()) ?? "").replace(/\s/g, "");
+    const key = base32Decode(typed);
+
+    // The QR scans at the size the page shows it, and carries the same key as the typed setup key.
+    const shot = await page.getByAltText("QR code for your authenticator app").evaluate((img: HTMLImageElement) => {
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0, c.width, c.height);
+      return { w: c.width, h: c.height, data: Array.from(g.getImageData(0, 0, c.width, c.height).data) };
+    });
+    const scanned = jsQR(Uint8ClampedArray.from(shot.data), shot.w, shot.h)?.data ?? "";
+    expect(scanned).toMatch(/^otpauth:\/\/totp\//);
+    expect(new URL(scanned).searchParams.get("secret")).toBe(typed);
     await page.getByLabel("Authenticator code").fill(totp(key));
     await page.getByRole("button", { name: "Verify and activate" }).click();
 

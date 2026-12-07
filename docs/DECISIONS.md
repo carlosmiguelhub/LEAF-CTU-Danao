@@ -237,3 +237,9 @@ Choices that refine docs/SPEC.md. Newest last. Each one is small to reverse.
       scroll sideways.
     - DataTable rows become "header: value" cards below 768px (CSS only, one DOM), so no page scrolls sideways
       at 390px.
+
+77. **LEAF draws the authenticator QR itself** (`src/lib/auth/qr.ts`, from Supabase's `totp.uri`). Supabase's own QR
+    is error-correction level H with no white border, shown at 160px: about 2.5 px a square, and on a dark page
+    no quiet zone. Microsoft Authenticator on Android couldn't read it. Ours is level M, black on white whatever
+    the theme, a 4-square white border, 240px: about 4 px a square. The typed setup key stays as the fallback.
+    The sign-in e2e decodes the QR as shown and checks it carries the typed key.

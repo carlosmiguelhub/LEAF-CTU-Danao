@@ -218,6 +218,12 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   cookies, constant-time secret checks, security headers, no user-chosen redirect targets, service worker
   caches the shell only (production e2e), /dev pages 404 in production, PDF/CSV downloads logged and no-store.
 
+## Authenticator QR readable on Android — 2026-12-08
+- `/admin/setup-2fa` shows LEAF's own QR (`src/lib/auth/qr.ts`, `qrcode`):
+  - bigger squares, always black on white, with a white border;
+  - Supabase's was too dense and small for Microsoft Authenticator on Android (DECISIONS 77).
+- **Tests:** a unit test decodes the QR (jsqr). The SAO sign-in e2e scans it at the size the page shows.
+
 ## SAO side responsive, collapsible sidebar — 2026-12-06
 - **Shell** (`components/sao/AdminShell.tsx`, `Sidebar.tsx`, `nav-state.ts`):
   - wide screens: collapse to an icon rail, remembered in a cookie;

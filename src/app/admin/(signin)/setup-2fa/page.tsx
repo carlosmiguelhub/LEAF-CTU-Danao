@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-names";
 import { requireStep } from "@/lib/auth/admin";
 import { FIRST_SIGN_IN_STEPS } from "@/lib/auth/steps";
+import { authenticatorQr } from "@/lib/auth/qr";
 import { adminAuthClient } from "@/lib/auth/supabase";
 import { SignInCard } from "../SignInCard";
 import { SetupForm } from "./SetupForm";
@@ -33,6 +34,8 @@ export default async function SetupTwoFactorPage() {
   }
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", issuer: "LEAF SAO (CTU Danao)" });
   if (error || !data) throw new Error(`Couldn't start authenticator setup: ${error?.message ?? "no data"}`);
+  // LEAF draws the QR from Supabase's otpauth URI: black on white, bigger squares, a white border (qr.ts).
+  const qr = await authenticatorQr(data.totp.uri);
 
   return (
     <SignInCard
@@ -49,11 +52,15 @@ export default async function SetupTwoFactorPage() {
     >
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
         <div className="flex flex-col items-center gap-4 rounded-lg border border-line bg-surface-2 p-5 text-center md:col-span-5">
-          <div className="rounded-lg border border-line bg-surface p-3">
-            {/* Supabase returns the QR as an SVG data URL; next/image adds nothing for it. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={data.totp.qr_code} alt="QR code for your authenticator app" className="h-40 w-40" />
-          </div>
+          {/* An SVG data URL; next/image adds nothing for it. Its own white border is the scanner's quiet zone. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={qr}
+            alt="QR code for your authenticator app"
+            width={240}
+            height={240}
+            className="h-60 w-60 max-w-full rounded-lg border border-line [image-rendering:pixelated]"
+          />
           <div className="flex flex-col gap-1">
             <span className="font-label text-label-md text-ink">Can&apos;t scan? Type this setup key</span>
             <code className="font-mono text-mono-sm break-all text-ink-2 select-all">{groups(data.totp.secret)}</code>
