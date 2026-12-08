@@ -39,6 +39,58 @@ describe("practice resets (supabase/practice)", () => {
     ).toBe(3);
   });
 
+  it("reset-imports deletes every imported record, period and form, and keeps the rest", async () => {
+    await db.query(
+      `insert into import_batches (semester_id, kind, file_name, status)
+       select id, 'students', 'students.csv', 'published' from semesters limit 1`,
+    );
+    await db.query(`insert into problem_reports (student_id, page, message) values ($1, '/forms', 'Stuck')`, [
+      w.student,
+    ]);
+    await db.query(
+      `insert into login_attempts (key, failures, first_failed_at) values ('student:1234567:1.2.3.4', 3, now())`,
+    );
+    await db.query(`insert into login_attempts (key, failures, first_failed_at) values ('admin-ip:1.2.3.4', 2, now())`);
+    const kept = Object.fromEntries(
+      await Promise.all(
+        ["colleges", "programs", "semesters", "admins", "settings", "audit_log", "problem_reports"].map(
+          async (t) => [t, await count(db, t)] as const,
+        ),
+      ),
+    );
+
+    await db.exec(script("reset-imports.sql"));
+
+    for (const t of [
+      "students",
+      "instructors",
+      "subjects",
+      "sections",
+      "classes",
+      "student_sections",
+      "enrolments",
+      "import_batches",
+      "evaluation_periods",
+      "period_classes",
+      "responses",
+      "answers",
+      "comments",
+    ]) {
+      expect(await count(db, t), t).toBe(0);
+    }
+    for (const [t, n] of Object.entries(kept)) expect(await count(db, t), t).toBe(n);
+    expect(await count(db, "problem_reports where student_id is not null")).toBe(0);
+    expect(await count(db, "login_attempts where key like 'student%'")).toBe(0);
+    expect(await count(db, "login_attempts where key like 'admin%'")).toBe(1);
+    expect(
+      await one(
+        db,
+        `select count(*)::int from pg_trigger
+          where tgname in ('responses_x_lock', 'answers_lock', 'comments_lock') and tgenabled = 'O'`,
+      ),
+    ).toBe(3);
+  });
+
   it("reset-student-sign-ins makes students activate again", async () => {
     await db.query(`update students set claimed_at = now(), password_hash = 'x', consent_at = now()`);
     await db.query(`insert into login_attempts (key, failures, first_failed_at) values ('student:1', 3, now())`);
@@ -47,13 +99,13 @@ describe("practice resets (supabase/practice)", () => {
     expect(await count(db, "login_attempts")).toBe(0);
   });
 
-  it("both refuse a database with a real-sized student list, and change nothing", async () => {
+  it("all three refuse a database with a real-sized student list, and change nothing", async () => {
     await db.query(
       `insert into students (student_id, last_name, first_name, college_id)
        select lpad((9000000 + g)::text, 7, '0'), 'Many', 'Student', (select college_id from students limit 1)
        from generate_series(1, 201) g`,
     );
-    for (const file of ["reset-forms.sql", "reset-student-sign-ins.sql"]) {
+    for (const file of ["reset-forms.sql", "reset-student-sign-ins.sql", "reset-imports.sql"]) {
       const error = await db.exec(script(file)).then(
         () => "ran",
         (e: Error) => e.message,

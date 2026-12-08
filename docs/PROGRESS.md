@@ -218,6 +218,13 @@ Phases from "LEAF build guide implementing with Claude Code.md". Newest last.
   cookies, constant-time secret checks, security headers, no user-chosen redirect targets, service worker
   caches the shell only (production e2e), /dev pages 404 in production, PDF/CSV downloads logged and no-store.
 
+## Practice reset for imports — 2026-12-09
+- **`pnpm practice:reset-imports`** (`supabase/practice/reset-imports.sql`):
+  - deletes the imported records, periods and forms;
+  - keeps colleges, programs, semesters, SAO accounts and 2FA, settings, problem reports and the audit log;
+  - refuses more than 200 students, like the other practice resets.
+- **Tests:** a PGlite test in `tests/db/practice.test.ts`.
+
 ## Authenticator QR readable on Android — 2026-12-08
 - `/admin/setup-2fa` shows LEAF's own QR (`src/lib/auth/qr.ts`, `qrcode`):
   - bigger squares, always black on white, with a white border;

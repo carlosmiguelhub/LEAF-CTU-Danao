@@ -17,7 +17,8 @@
     "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
     "admin:reset": "node --env-file=.env.local scripts/reset-admin.mjs",
     "practice:reset-forms": "supabase db query --remote --file supabase/practice/reset-forms.sql",
-    "practice:reset-students": "supabase db query --remote --file supabase/practice/reset-student-sign-ins.sql"
+    "practice:reset-students": "supabase db query --remote --file supabase/practice/reset-student-sign-ins.sql",
+    "practice:reset-imports": "supabase db query --remote --file supabase/practice/reset-imports.sql"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
