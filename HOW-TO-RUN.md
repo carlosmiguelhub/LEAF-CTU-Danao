@@ -144,7 +144,7 @@ The third deletes the imports too, to practise uploading from scratch; it still 
 |---|---|
 | Delete every period and every form, submitted ones too. Start again from **Periods → Create period** | `pnpm practice:reset-forms` |
 | Make every student "not activated" again, to practise **Activate** | `pnpm practice:reset-students` |
-| Delete every imported record (students, instructors, subjects, sections, classes, enrolments, import history) and every period and form. Keeps colleges, programs, semesters, SAO accounts and 2FA, settings, problem reports and the audit log. Start again from **Imports**, in order: instructors and subjects, classes, students, enrolments | `pnpm practice:reset-imports` |
+| Delete every imported record (students, instructors, subjects, sections, classes, irregular class lists, import history) and every period and form. Keeps colleges, programs, semesters, SAO accounts and 2FA, settings, problem reports and the audit log. Start again from **Imports**, in order: instructors and subjects, classes, students, then irregular class lists if any | `pnpm practice:reset-imports` |
 
 Each one asks you to confirm before it changes anything. They refuse to run on a database with more than
 200 students, so they can't wipe a real student list. In real use a submitted form can never be deleted,

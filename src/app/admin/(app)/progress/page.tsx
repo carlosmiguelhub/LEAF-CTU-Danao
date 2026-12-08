@@ -175,7 +175,7 @@ export default async function ProgressPage({
             label="Marked not my class"
             icon="report_problem"
             value={t.notMine.toLocaleString()}
-            note="Forms students removed; check the enrolment if it's many"
+            note="Forms students removed; check the class lists if it's many"
           />
         </section>
 
