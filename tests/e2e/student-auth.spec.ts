@@ -13,7 +13,7 @@ const live = db !== null && pepper !== null && readStudentSecret() !== null;
 test.skip(({ isMobile }) => !isMobile, "the student side is tested on a phone");
 
 test("signed-out students are sent to sign-in", async ({ page }) => {
-  for (const path of ["/", "/forms", "/profile"]) {
+  for (const path of ["/forms", "/profile"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }
@@ -120,6 +120,10 @@ test.describe("with a real Supabase", () => {
     await page.getByRole("button", { name: "Activate and sign in" }).click();
     await expect(page).toHaveURL(/\/forms$/);
     await expect(page.getByRole("heading", { name: "Hi, Eva" })).toBeVisible();
+
+    // Signed in, the landing page's address goes straight to My Forms.
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/forms$/);
 
     // Activating again is refused.
     await page.goto("/profile");
