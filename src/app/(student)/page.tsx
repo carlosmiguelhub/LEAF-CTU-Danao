@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/sao/Button";
+import { SAO_NAV } from "@/components/sao/nav";
 import { PillButton } from "@/components/student/PillButton";
 import { PRIVACY_PROMISES } from "@/components/student/PrivacyText";
 import { CampusSeal } from "@/components/ui/CampusSeal";
@@ -10,12 +11,24 @@ import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-names";
 import { currentStudent } from "@/lib/auth/student";
 import { CAMPUS_ADDRESS, SAO_EMAIL } from "@/lib/campus";
-import { FEATURES, STEPS, faq } from "@/modules/landing/content";
+import {
+  ABOUT,
+  FACTS,
+  FEATURES,
+  PART_GUIDE,
+  PEOPLE,
+  SAO_FEATURES,
+  SAO_SIGN_IN,
+  STEPS,
+  STUDENT_SIGN_IN,
+  faq,
+} from "@/modules/landing/content";
 import { type PeriodView, periodView } from "@/modules/landing/period";
 import { landingPeriod } from "@/modules/landing/server";
 import { InstallPrompt } from "./_forms/InstallPrompt";
 import { LandingMenu } from "./_landing/LandingMenu";
 import { PhonePreview } from "./_landing/PhonePreview";
+import { RatingPreview, ReceiptPreview } from "./_landing/ScreenPreviews";
 import { StickySignIn } from "./_landing/StickySignIn";
 
 export const metadata: Metadata = {
@@ -25,11 +38,12 @@ export const metadata: Metadata = {
 };
 
 const LINKS = [
+  { href: "#about", label: "What is LEAF" },
   { href: "#how-it-works", label: "How it works" },
+  { href: "#features", label: "Features" },
   { href: "#privacy", label: "Privacy" },
   { href: "#faq", label: "FAQ" },
 ];
-const SAO_LINK = { href: "/admin/login", label: "SAO sign in" };
 
 const WIDTH = "mx-auto w-full max-w-[1200px] px-page-margin sm:px-gutter-xl";
 const H2 = "font-headline text-headline-sm text-on-surface md:text-headline-md";
@@ -55,7 +69,7 @@ export default async function LandingPage() {
               <span className="font-label text-label-sm text-on-surface-variant">CTU Danao</span>
             </div>
           </div>
-          <nav aria-label="On this page" className="hidden items-center gap-section md:flex">
+          <nav aria-label="On this page" className="hidden items-center gap-gutter-xl lg:flex">
             {LINKS.map((l) => (
               <a key={l.href} href={l.href} className={cx(FOCUS, "font-label text-label-lg hover:text-primary")}>
                 {l.label}
@@ -64,14 +78,22 @@ export default async function LandingPage() {
           </nav>
           <div className="flex items-center gap-gutter-sm">
             <div className="hidden md:block">
-              <PillButton href={SAO_LINK.href} variant="text">
-                {SAO_LINK.label}
+              <PillButton
+                href={SAO_SIGN_IN.href}
+                variant="outlined"
+                icon="lock"
+                className="px-gutter-lg whitespace-nowrap"
+              >
+                {SAO_SIGN_IN.label}
               </PillButton>
             </div>
-            <PillButton href="/login" className="whitespace-nowrap">
-              Sign in
-            </PillButton>
-            <LandingMenu links={[...LINKS, SAO_LINK]} />
+            {/* The smallest phones have no room for it; the hero and the menu have the same button. */}
+            <div className="hidden min-[360px]:block">
+              <PillButton href={STUDENT_SIGN_IN.href} icon="person" className="px-gutter-lg whitespace-nowrap">
+                {STUDENT_SIGN_IN.label}
+              </PillButton>
+            </div>
+            <LandingMenu links={[...LINKS, STUDENT_SIGN_IN, SAO_SIGN_IN]} />
           </div>
         </div>
       </header>
@@ -90,20 +112,30 @@ export default async function LandingPage() {
               Your voice shapes better teaching.
             </h1>
             <p className="max-w-xl font-body text-body-lg text-on-surface-variant">
-              LEAF (Learner Evaluation and Assessment of Faculty) is where CTU Danao students rate their instructors. It
-              takes minutes, works on your phone, and your ratings are confidential.
+              LEAF is the faculty evaluation website of CTU Danao. Students rate their instructors here: it takes
+              minutes, works on a phone, and ratings are confidential.
             </p>
             <div id="hero-actions" className="flex w-full flex-col gap-gutter-md">
-              <div className="flex flex-col gap-gutter-md sm:flex-row">
-                <PillButton href="/login" large>
-                  Sign in
+              <div className="flex flex-col gap-gutter-md sm:flex-row sm:flex-wrap">
+                <PillButton href={STUDENT_SIGN_IN.href} icon="person" large>
+                  {STUDENT_SIGN_IN.label}
                 </PillButton>
-                <PillButton href="/activate" variant="outlined" large>
-                  Activate your account
+                <PillButton href={SAO_SIGN_IN.href} icon="lock" variant="outlined" large>
+                  {SAO_SIGN_IN.label}
                 </PillButton>
               </div>
               <p className="font-body text-body-md text-on-surface-variant">
-                First time? Activate your account with your Student ID.
+                First time here as a student?{" "}
+                <Link href="/activate" className={cx(FOCUS, "font-label text-label-lg text-primary underline")}>
+                  Activate your account
+                </Link>
+              </p>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Just looking?{" "}
+                <a href="#about" className={cx(FOCUS, "font-label text-label-lg text-primary underline")}>
+                  See what LEAF is
+                </a>
+                . No account needed.
               </p>
             </div>
           </div>
@@ -125,8 +157,70 @@ export default async function LandingPage() {
             {view.state === "soon" ? (
               <ArrowLink href="/activate">Activate your account</ArrowLink>
             ) : (
-              view.state !== "closed" && <ArrowLink href="/login">Sign in to see your forms</ArrowLink>
+              view.state !== "closed" && <ArrowLink href={STUDENT_SIGN_IN.href}>{STUDENT_SIGN_IN.label}</ArrowLink>
             )}
+          </div>
+        </section>
+
+        <section id="about" className={cx(WIDTH, "flex scroll-mt-20 flex-col gap-gutter-xl")}>
+          <div className="grid gap-gutter-xl lg:grid-cols-2 lg:items-center lg:gap-12">
+            <div className="flex flex-col gap-gutter-lg">
+              <h2 className={H2}>What is LEAF?</h2>
+              {ABOUT.map((p) => (
+                <p key={p.slice(0, 20)} className="font-body text-body-lg text-on-surface-variant">
+                  {p}
+                </p>
+              ))}
+            </div>
+            <dl className="grid grid-cols-2 gap-gutter-lg">
+              {FACTS.map((f) => (
+                <div
+                  key={f.label}
+                  className="flex flex-col-reverse justify-end rounded-md bg-surface-container p-gutter-lg"
+                >
+                  <dt className="font-body text-body-md text-on-surface-variant">{f.label}</dt>
+                  <dd className="font-headline text-headline-sm text-primary sm:text-headline-md">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <h3 className="font-title text-title-lg text-on-surface">Who uses it</h3>
+          <ul className="grid gap-gutter-lg md:grid-cols-3">
+            {PEOPLE.map((f) => (
+              <FeatureCard key={f.title} {...f} />
+            ))}
+          </ul>
+        </section>
+
+        <section className={cx(WIDTH, "flex flex-col gap-gutter-xl")} aria-labelledby="inside">
+          <div className="flex flex-col gap-gutter-sm">
+            <h2 id="inside" className={H2}>
+              See it before you sign in
+            </h2>
+            <p className="font-body text-body-lg text-on-surface-variant">
+              This is what students rate, and what they get when they finish.
+            </p>
+          </div>
+          <div className="grid items-start gap-gutter-xl md:grid-cols-2 lg:grid-cols-3">
+            <ul className="flex flex-col gap-gutter-lg md:col-span-2 md:grid md:grid-cols-3 lg:col-span-1 lg:flex">
+              {PART_GUIDE.map((p) => (
+                <li
+                  key={p.name}
+                  className="flex flex-col gap-gutter-sm rounded-md border border-outline-variant/60 bg-surface-container-low p-gutter-lg"
+                >
+                  <h3 className="font-title text-title-md text-on-surface">{p.name}</h3>
+                  <p className="font-body text-body-md text-on-surface-variant">{p.about}</p>
+                  <p className="border-l-2 border-primary pl-gutter-md font-body text-body-md text-on-surface">
+                    <span className="block font-label text-label-md text-on-surface-variant">
+                      One of its statements
+                    </span>
+                    {p.example}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <RatingPreview />
+            <ReceiptPreview />
           </div>
         </section>
 
@@ -151,24 +245,50 @@ export default async function LandingPage() {
           </ol>
         </section>
 
-        <section className={cx(WIDTH, "flex flex-col gap-gutter-xl")} aria-labelledby="why">
-          <h2 id="why" className={H2}>
-            Why use LEAF
-          </h2>
+        <section id="features" className={cx(WIDTH, "flex scroll-mt-20 flex-col gap-gutter-xl")}>
+          <h2 className={H2}>Features for students</h2>
           <ul className="grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <li
-                key={f.title}
-                className="flex items-start gap-gutter-lg rounded-md border border-outline-variant/60 bg-surface-container-low p-gutter-lg sm:p-gutter-xl"
-              >
-                <IconCircle name={f.icon} />
-                <div className="flex min-w-0 flex-col gap-gutter-xs">
-                  <h3 className="font-title text-title-md text-on-surface">{f.title}</h3>
-                  <p className="font-body text-body-md text-on-surface-variant">{f.body}</p>
-                </div>
-              </li>
+              <FeatureCard key={f.title} {...f} />
             ))}
           </ul>
+        </section>
+
+        {/* The SAO's own theme (Slate, Inter), so staff recognise their side. */}
+        <section className={WIDTH} aria-labelledby="sao">
+          <div className="theme-sao">
+            <div className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-4 sm:p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-1">
+                  <h2 id="sao" className="font-headline text-headline-lg text-ink">
+                    Features for the SAO
+                  </h2>
+                  <p className="font-body text-body-lg text-ink-2">
+                    The Student Affairs Office runs the whole evaluation from one place, on a computer or a phone.
+                  </p>
+                </div>
+                <Button href={SAO_SIGN_IN.href} icon="lock" className="h-12 shrink-0 sm:h-10">
+                  {SAO_SIGN_IN.label}
+                </Button>
+              </div>
+              <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+                {SAO_FEATURES.map((f) => {
+                  const item = SAO_NAV.find((n) => n.href === f.href)!;
+                  return (
+                    <li key={f.href} className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-primary-soft text-on-primary-soft">
+                        <Icon name={item.icon} className="text-[20px]" />
+                      </span>
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <h3 className="font-title text-title-lg text-ink">{item.label}</h3>
+                        <p className="font-body text-body-md text-ink-2">{f.body}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
         </section>
 
         <section id="privacy" className="scroll-mt-16 bg-primary-container py-12 text-on-primary-container">
@@ -201,27 +321,7 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        <div className={cx(WIDTH, "flex flex-col gap-gutter-lg")}>
-          {/* The SAO's own theme (Slate, Inter), so staff recognise their side. */}
-          <section className="theme-sao" aria-labelledby="sao">
-            <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-center sm:p-6">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft">
-                <Icon name="badge" />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h2 id="sao" className="font-title text-title-lg text-ink">
-                  For SAO staff
-                </h2>
-                <p className="font-body text-body-md text-ink-2">
-                  Import classes, follow progress and print the SAST Consolidated Reports.
-                </p>
-              </div>
-              <Button href={SAO_LINK.href} variant="secondary" icon="lock" className="h-12 sm:h-10">
-                {SAO_LINK.label}
-              </Button>
-            </div>
-          </section>
-
+        <div className={WIDTH}>
           <section
             aria-labelledby="install"
             className="flex flex-col gap-gutter-lg rounded-md bg-surface-container p-gutter-lg sm:flex-row sm:items-center sm:p-gutter-xl"
@@ -269,7 +369,7 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      {/* The extra space on phones keeps the Sign in bar off the last lines. */}
+      {/* The extra space on phones keeps the Student sign in bar off the last lines. */}
       <footer className="mt-auto border-t border-outline-variant/50 bg-surface-container pb-20 md:pb-0">
         <div
           className={cx(WIDTH, "flex flex-col gap-gutter-xl py-section lg:flex-row lg:items-center lg:justify-between")}
@@ -290,7 +390,8 @@ export default async function LandingPage() {
             {[
               { href: "/privacy?from=/", label: "Privacy notice" },
               { href: "/report?from=/", label: "Report a Problem" },
-              SAO_LINK,
+              STUDENT_SIGN_IN,
+              SAO_SIGN_IN,
             ].map((l) => (
               <Link key={l.href} href={l.href} className={cx(FOCUS, "py-gutter-md hover:text-primary")}>
                 {l.label}
@@ -302,6 +403,18 @@ export default async function LandingPage() {
       </footer>
       <StickySignIn watch="hero-actions" />
     </div>
+  );
+}
+
+function FeatureCard({ icon, title, body }: { icon: IconName; title: string; body: string }) {
+  return (
+    <li className="flex items-start gap-gutter-lg rounded-md border border-outline-variant/60 bg-surface-container-low p-gutter-lg sm:p-gutter-xl">
+      <IconCircle name={icon} />
+      <div className="flex min-w-0 flex-col gap-gutter-xs">
+        <h3 className="font-title text-title-md text-on-surface">{title}</h3>
+        <p className="font-body text-body-md text-on-surface-variant">{body}</p>
+      </div>
+    </li>
   );
 }
 

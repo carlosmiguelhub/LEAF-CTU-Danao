@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { PillButton } from "@/components/student/PillButton";
 import { cx } from "@/components/ui/cx";
+import { STUDENT_SIGN_IN } from "@/modules/landing/content";
 
-/** Phones only: a Sign in bar at the bottom once the hero's own buttons (`watch`, an element id) scroll away. */
+/** Phones only: a Student sign in bar at the bottom once the hero's own buttons (`watch`, an element id) scroll away. */
 export function StickySignIn({ watch }: { watch: string }) {
   const [shown, setShown] = useState(false);
 
@@ -25,8 +26,8 @@ export function StickySignIn({ watch }: { watch: string }) {
         shown ? "translate-y-0" : "invisible translate-y-full",
       )}
     >
-      <PillButton href="/login" block large>
-        Sign in
+      <PillButton href={STUDENT_SIGN_IN.href} icon="person" block large>
+        {STUDENT_SIGN_IN.label}
       </PillButton>
     </div>
   );

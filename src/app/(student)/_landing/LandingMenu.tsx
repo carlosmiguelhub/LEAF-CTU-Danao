@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 
-/** The landing page's links on phones, behind ☰. Closes on a link, Escape or a tap outside. */
+/** The landing page's links on phones and tablets, behind ☰. Closes on a link, Escape or a tap outside. */
 export function LandingMenu({ links }: { links: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -29,7 +29,7 @@ export function LandingMenu({ links }: { links: readonly { href: string; label: 
   }, [open]);
 
   return (
-    <div ref={box} className="md:hidden">
+    <div ref={box} className="lg:hidden">
       <button
         ref={button}
         type="button"
