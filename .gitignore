@@ -12,3 +12,11 @@ next-env.d.ts
 .DS_Store
 supabase/.branches/
 supabase/.temp/
+
+# Working files, kept on the developer's computer only: notes, designs, plans, templates and import files
+# (some hold real faculty names; this repository is public).
+*.md
+/docs/
+/Design/
+/.claude/
+/tests/fixtures/imports/

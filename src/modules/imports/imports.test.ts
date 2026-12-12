@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as XLSX from "xlsx";
 import { excelSerialToIso, middleInitial, parseDate, parseSection, sectionCode, suffix } from "./cells";
@@ -9,10 +7,48 @@ import { jaroWinkler, matchInstructor, matchSubject } from "./similar";
 import { templateCsv } from "./templates";
 import { type RowResult, mapHeaders, validateSheet } from "./validate";
 
-const fixture = (name: string) => {
-  const buf = readFileSync(join(__dirname, "../../../tests/fixtures/imports", name));
-  return readTable(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, name);
+/** Small made-up uploads with deliberate mistakes, as the SAO's CSV files would arrive. Row 1 is the header. */
+const UPLOADS: Record<string, string> = {
+  "instructors.csv": `College,Last name,First name,Middle initial,Academic rank
+COT,Dela Cruz,Juan,A.,Instructor I
+COT,Reyes,Ana,,Asst. Prof. II
+cot,  dela cruz ,JUAN,,
+CEAS,Santos,Maria,Bautista,
+XX1,Lim,Ben,,
+COE,,Pedro,,
+`,
+  "subjects.csv": `College,Course code,Title,Units
+COT,IT 314,Web Systems and Technologies,3
+COT,it  315,Information Assurance and Security,3
+CEAS,GE 101,Understanding the Self,3
+COT,IT314,Web Systems and Technologies,3
+COT,IT 316,,3
+COT,IT 317,Capstone Project 1,three
+`,
+  "classes.csv": `Section,Course code,Instructor last name,Instructor first name,Subject college,Instructor college
+BSIT 3A,IT 314,Dela Cruz,Juan,,
+BSIT 3A Night,IT 315,Reyes,Ana,,
+BSIT 3A,GE 101,Santos,Maria,CEAS,CEAS
+BSIT3,IT 314,Dela Cruz,Juan,,
+BSIT 3A,IT 314,dela cruz,juan,,
+`,
+  "students.csv": `Student ID,Last name,First name,Middle initial,Suffix,Birthdate,Section,Program
+2301234,Santos,Maria,B,,2005-03-14,BSIT 3A,
+2301235,Garcia,Jose,,Jr.,03/04/2005,BSIT 3A,
+2301236,Tan,Liza,,,"March 9, 2004",,BSIT
+221-0193,Balagtas,Carlos,,Jr,2005-01-01,BSIT 3B,
+2301237,Coronel,Diana,,,2005-02-30,BSIT 3A,
+2301238,Lopez,Mark,,,,,
+2301234,Santos,Maria,,,2005-03-14,BSIT 3A,
+`,
+  "irregular-class-lists.csv": `Student ID,Class section,Course code,Instructor last name
+2301236,BSIT 3A,IT 314,
+2301236,BSIT 3A Night,IT 315,Reyes
+123,BSIT 3A,IT 314,
+`,
 };
+
+const fixture = (name: string) => readTable(new TextEncoder().encode(UPLOADS[name]!).buffer as ArrayBuffer, name);
 const errorsOf = <T>(rows: RowResult<T>[]) =>
   Object.fromEntries(rows.filter((r) => !r.ok).map((r) => [r.row, (r as { errors: string[] }).errors]));
 const dataOf = <T>(rows: RowResult<T>[]) => rows.flatMap((r) => (r.ok ? [r.data] : []));
