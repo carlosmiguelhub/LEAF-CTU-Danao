@@ -152,6 +152,7 @@ test.describe("with a real Supabase", () => {
     await expect(page).toHaveURL(/\/forms$/);
     await page.goto("/profile");
     await page.getByRole("button", { name: "Log out" }).click();
+    await expect(page).toHaveURL(/\/login$/); // else /login sends the still signed-in student back to /forms
     await signIn(page, "first password 1");
     await expect(page.getByText(/Wrong Student ID or password/)).toBeVisible();
     await signIn(page, "second password 2");
