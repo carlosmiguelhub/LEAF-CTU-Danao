@@ -56,6 +56,9 @@ const student = {
     mono: "var(--font-roboto)",
   },
   text: {
+    // The landing page headline (Design/stitch_leaf_faculty_evaluation_landing_page).
+    "display-lg": ["48px", "56px", "-0.25px", 700],
+    "display-lg-mobile": ["32px", "40px", "-0.25px", 700],
     "display-sm": ["36px", "44px", "0px", 400],
     "display-sm-mobile": ["30px", "38px", "0px", 400],
     "headline-lg": ["32px", "40px", "0px", 400],

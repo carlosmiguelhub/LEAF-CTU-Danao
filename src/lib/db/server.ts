@@ -6,7 +6,8 @@ let client: SupabaseClient | null = null;
 
 /**
  * The only way LEAF reaches the database. Server-only: the service-role key never reaches the browser,
- * and every caller must have passed requireAdmin() or requireStudent() first.
+ * and every caller must have passed requireAdmin() or requireStudent() first (except the sign-in steps and the
+ * landing page, which reads only the open period's semester and dates).
  * Throws DbNotConfiguredError (at call time, never at import) while Supabase is a placeholder.
  */
 export function db(): SupabaseClient {

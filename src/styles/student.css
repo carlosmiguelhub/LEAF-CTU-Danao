@@ -54,6 +54,14 @@
   --leaf-font-body: var(--font-roboto), system-ui, sans-serif;
   --leaf-font-label: var(--font-roboto), system-ui, sans-serif;
   --leaf-font-mono: var(--font-roboto), system-ui, sans-serif;
+  --leaf-text-display-lg: 48px;
+  --leaf-text-display-lg--lh: 56px;
+  --leaf-text-display-lg--ls: -0.25px;
+  --leaf-text-display-lg--fw: 700;
+  --leaf-text-display-lg-mobile: 32px;
+  --leaf-text-display-lg-mobile--lh: 40px;
+  --leaf-text-display-lg-mobile--ls: -0.25px;
+  --leaf-text-display-lg-mobile--fw: 700;
   --leaf-text-display-sm: 36px;
   --leaf-text-display-sm--lh: 44px;
   --leaf-text-display-sm--ls: 0px;

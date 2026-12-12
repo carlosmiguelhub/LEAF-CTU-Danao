@@ -20,8 +20,10 @@ export default async function ReportPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const student = await currentStudent();
-  const from = safePage((await searchParams).from);
-  const back = from === "/" ? (student ? "/forms" : "/login") : from;
+  const asked = (await searchParams).from;
+  const from = safePage(asked);
+  // "/" is the landing page when it was really the page before; safePage also gives "/" for a missing or bad one.
+  const back = from === "/" ? (student ? "/forms" : asked === "/" ? "/" : "/login") : from;
   const ready = isStudentSignInConfigured();
   return (
     <StudentFrame withNav={!!student}>

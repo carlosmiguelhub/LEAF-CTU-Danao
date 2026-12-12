@@ -1,5 +1,6 @@
 // Renamed: a PDF picture has no alt text, and the lint rule for web <Image> elements would ask for one.
 import { Font, Image as PdfImage, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { CAMPUS_ADDRESS, SAO_EMAIL } from "@/lib/campus";
 import { BAGONG_PNG, RANKINGS_PNG, SEAL_PNG } from "./report-images";
 
 /**
@@ -30,9 +31,9 @@ export const LETTERHEAD = {
   country: "Republic of the Philippines",
   university: "CEBU TECHNOLOGICAL UNIVERSITY",
   campus: "DANAO CAMPUS",
-  address: "Sabang, Danao City, Cebu 6004, Philippines",
+  address: `${CAMPUS_ADDRESS}, Philippines`,
   web: "Website: http://www.ctu.edu.ph",
-  email: "Email: saodanao@ctu.edu.ph",
+  email: `Email: ${SAO_EMAIL}`,
   phone: "Phone: (+6332) 354 3660 local 109 / +63 917 317 0329",
   office: "STUDENT AFFAIRS OFFICE",
 } as const;

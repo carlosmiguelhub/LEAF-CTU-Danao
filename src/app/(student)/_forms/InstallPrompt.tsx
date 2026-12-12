@@ -51,9 +51,10 @@ function currentMode(): InstallMode {
 
 /**
  * "Install app" on Android/Chrome; a one-time "Share, then Add to Home Screen" tip on iPhone; nothing once
- * installed. `compact` is the chip under the sign-in form; the default is the Profile card.
+ * installed. `compact` is the chip under the sign-in form; the default is the Profile card. `buttonOnly` leaves
+ * out the iPhone tip, for the landing page, which already spells out the steps.
  */
-export function InstallPrompt({ compact }: { compact?: boolean }) {
+export function InstallPrompt({ compact, buttonOnly }: { compact?: boolean; buttonOnly?: boolean }) {
   // "none" on the server, so nothing flashes before the browser says what it can do.
   const mode = useSyncExternalStore(subscribe, currentMode, () => "none" as const);
 
@@ -92,7 +93,7 @@ export function InstallPrompt({ compact }: { compact?: boolean }) {
     );
   }
 
-  if (mode === "ios-tip") {
+  if (mode === "ios-tip" && !buttonOnly) {
     return (
       <div
         role="note"

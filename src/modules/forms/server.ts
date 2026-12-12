@@ -15,7 +15,10 @@ export type OpenPeriod = {
   started: boolean;
 };
 
-/** The open period (there is at most one), whether or not its start date has come. */
+/**
+ * The open period (there is at most one), whether or not its start date has come. Also read by the public landing
+ * page: the semester and its dates are the only thing LEAF shows before sign-in.
+ */
 export async function openPeriod(): Promise<OpenPeriod | null> {
   const { data, error } = await db()
     .from("evaluation_periods")

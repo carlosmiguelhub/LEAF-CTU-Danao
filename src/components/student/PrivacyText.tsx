@@ -36,7 +36,8 @@ const SECTIONS: { title: string; body: string[] }[] = [
   },
 ];
 
-const PROMISES: { icon: IconName; text: string }[] = [
+/** The three promises, in the same words here and on the landing page. */
+export const PRIVACY_PROMISES: { icon: IconName; text: string }[] = [
   { icon: "verified_user", text: "No one is shown which student gave which rating" },
   { icon: "gavel", text: "Handled under Republic Act 10173, the Data Privacy Act" },
   { icon: "school", text: "Used only to help instructors teach better" },
@@ -46,7 +47,7 @@ export function PrivacyText() {
   return (
     <div className="flex flex-col gap-gutter-lg">
       <ul className="flex flex-col gap-gutter-sm">
-        {PROMISES.map((p) => (
+        {PRIVACY_PROMISES.map((p) => (
           <li key={p.text} className="flex items-center gap-gutter-md rounded-sm bg-surface-container p-gutter-md">
             <Icon name={p.icon} className="text-primary" />
             <span className="font-body text-body-md text-on-surface">{p.text}</span>
